@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sentence Norming Study</title>
+<title>Cümle Değerlendirme Çalışması</title>
 <style>
   :root { --ink:#1b1b1b; --muted:#6b6b6b; --line:#d9d9d9; --accent:#1f4e79; --bg:#ffffff; --soft:#f4f6f8; }
   * { box-sizing:border-box; }
@@ -116,7 +116,7 @@ function screen(html) { app.innerHTML = html; window.scrollTo(0, 0); }
 function waitClick(id) { return new Promise(res => document.getElementById(id).addEventListener('click', res, { once: true })); }
 function progress(done, total) { return `<div class="progress"><div style="width:${Math.round(100 * done / total)}%"></div></div>`; }
 
-async function textScreen(html, btn = 'Continue') {
+async function textScreen(html, btn = 'Devam') {
   screen(`${html}<div class="row"><button class="btn" id="go">${btn}</button></div>`);
   await waitClick('go');
 }
@@ -128,7 +128,7 @@ async function preload() {
   for (const r of STIM.main.concat(STIM.practice)) { ['target','d1','d2','d3'].forEach(k => imgs.add(r[k])); auds.add(r.audio); }
   const all = [...imgs].map(s => ['img', s]).concat([...auds].map(s => ['aud', s]));
   let done = 0, failed = [];
-  screen(`<h2>Loading the study materials…</h2><p class="muted">This takes a few seconds. Please wait.</p><div class="progress"><div id="lp"></div></div>`);
+  screen(`<h2>Çalışma materyalleri yükleniyor…</h2><p class="muted">Bu birkaç saniye sürer. Lütfen bekleyin.</p><div class="progress"><div id="lp"></div></div>`);
   const bump = () => { done++; const el = document.getElementById('lp'); if (el) el.style.width = Math.round(100 * done / all.length) + '%'; };
   await Promise.all(all.map(([t, src]) => new Promise(res => {
     if (t === 'img') { const im = new Image(); im.onload = () => { imgCache[src] = im; bump(); res(); }; im.onerror = () => { failed.push(src); bump(); res(); }; im.src = src; }
@@ -149,12 +149,16 @@ function playAudio(src) {
 /* ---------- screens ---------- */
 async function welcome() {
   const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 800;
-  screen(`<h1>Sentence Norming Study</h1>
-    <p><b>Researcher:</b> Mert ÇETİNOK, PhD Student<br>Yıldız Technical University, Department of English Language Teaching</p>
-    <div class="box"><p>Thank you for your interest in this study. The session takes about <b>50–60 minutes</b>. You can take short breaks between the parts.</p>
-    <p>Please complete it in one sitting, <b>on a computer</b> (not a phone or tablet), in a quiet place, <b>using headphones</b>.</p></div>
-    ${mobile ? '<p class="err">It looks like you are using a phone, a tablet or a small window. Please open this link on a computer.</p>' : ''}
-    <div class="row"><button class="btn" id="go">Continue</button></div>`);
+  screen(`<h1>İngilizce Cümle Değerlendirme Çalışması</h1>
+    <p><b>Araştırmacı:</b> Mert ÇETİNOK, Doktora Öğrencisi<br>Yıldız Teknik Üniversitesi, İngiliz Dili Eğitimi Anabilim Dalı</p>
+    <div class="box">
+    <p><b>Çalışmanın amacı</b></p>
+    <p>Bu çalışma, İngilizce öğrenenlerle yürütülecek bir dinleme deneyinde kullanılacak İngilizce cümlelerin ve resimlerin uygunluğunu belirlemek amacıyla yapılmaktadır. Bir İngilizce öğretmeni olarak sizin değerlendirmeleriniz, deneyde hangi cümle ve resimlerin kullanılacağına karar vermemizi sağlayacaktır.</p>
+    <p><b>Neler yapacaksınız?</b></p>
+    <p>Kendinizle ilgili birkaç kısa sorudan sonra dört bölüm tamamlayacaksınız: (1) yarım kalan İngilizce cümleleri dinleyip tamamlamak, (2) resimlerin bu cümlelerin devamı olarak ne kadar uygun olduğunu puanlamak, (3) resimlerin İngilizce adlarını yazmak ve (4) kısa bir kelime bilgisi testi. Her bölümden önce ne yapacağınız ayrıca açıklanacaktır.</p>
+    <p>Çalışma yaklaşık <b>50–60 dakika</b> sürmektedir. Bölümler arasında kısa molalar verebilirsiniz. Lütfen çalışmayı tek seferde, <b>bilgisayardan</b> (telefon ya da tablet değil), sessiz bir ortamda ve <b>kulaklıkla</b> tamamlayın.</p></div>
+    ${mobile ? '<p class="err">Telefon, tablet ya da küçük bir pencere kullanıyor görünüyorsunuz. Lütfen bu bağlantıyı bir bilgisayardan açın.</p>' : ''}
+    <div class="row"><button class="btn" id="go">Devam</button></div>`);
   await waitClick('go');
 }
 
@@ -177,9 +181,9 @@ async function consent() {
 
 async function audioCheck() {
   while (true) {
-    screen(`<h2>Audio check</h2><p>Please put on your headphones now. You will hear an English sentence. Please adjust the volume of your computer to a comfortable level.</p>
-      <p>If you could not hear the sentence clearly, click <b>Play again</b>. When the sound is clear and comfortable, click <b>Continue</b>.</p>
-      <div class="row"><button class="btn secondary" id="again" disabled>Play again</button><button class="btn" id="go" disabled>Continue</button></div>`);
+    screen(`<h2>Ses kontrolü</h2><p>Lütfen şimdi kulaklığınızı takın. Bir İngilizce cümle duyacaksınız. Bilgisayarınızın ses düzeyini rahat duyabileceğiniz bir seviyeye ayarlayın.</p>
+      <p>Cümleyi net duyamadıysanız <b>Tekrar dinle</b> düğmesine tıklayın. Ses net ve rahatsa <b>Devam</b> düğmesine tıklayın.</p>
+      <div class="row"><button class="btn secondary" id="again" disabled>Tekrar dinle</button><button class="btn" id="go" disabled>Devam</button></div>`);
     await pause(400);
     await playAudio('audio/sound_check.wav');
     document.getElementById('again').disabled = false; document.getElementById('go').disabled = false;
@@ -189,25 +193,25 @@ async function audioCheck() {
 }
 
 async function demographics() {
-  screen(`<h2>About you</h2><p class="muted">All questions are required. Your answers are anonymous.</p>
+  screen(`<h2>Kişisel bilgiler</h2><p class="muted">Bütün soruların yanıtlanması gerekmektedir. Yanıtlarınız anonimdir.</p>
   <div class="form" id="f">
-    <label>1. Age</label><input type="number" id="age" min="18" max="80">
-    <label>2. Gender</label><div class="opts">
-      <label><input type="radio" name="gender" value="female">Female</label><label><input type="radio" name="gender" value="male">Male</label>
-      <label><input type="radio" name="gender" value="prefer_not_to_say">Prefer not to say</label></div>
-    <label>3. How many years have you been teaching English?</label><input type="number" id="teaching_years" min="0" max="60">
-    <label>4. Highest completed degree</label><div class="opts">
-      <label><input type="radio" name="degree" value="BA">Bachelor's (BA)</label><label><input type="radio" name="degree" value="MA">Master's (MA)</label>
-      <label><input type="radio" name="degree" value="PhD">Doctorate (PhD)</label></div>
-    <label>5. At what level of institution do you currently teach?</label>
-    <select id="institution_level"><option value="">— Please select —</option><option value="primary">Primary school</option><option value="middle">Middle school</option>
-      <option value="high">High school</option><option value="university">University</option><option value="private_language_school">Private language school</option>
-      <option value="other">Other</option></select>
-    <label>6. Native language(s)</label><input type="text" id="native_language" placeholder="e.g., Turkish">
-    <label>7. Other languages you know, apart from English and your native language(s)</label><input type="text" id="other_languages" placeholder="e.g., German, French — write 'none' if none">
-    <label>8. In total, how many months have you spent in an English-speaking country?</label><input type="number" id="months_abroad" min="0" max="600" placeholder="Write 0 if none">
+    <label>1. Yaşınız</label><input type="number" id="age" min="18" max="80">
+    <label>2. Cinsiyetiniz</label><div class="opts">
+      <label><input type="radio" name="gender" value="female">Kadın</label><label><input type="radio" name="gender" value="male">Erkek</label>
+      <label><input type="radio" name="gender" value="prefer_not_to_say">Belirtmek istemiyorum</label></div>
+    <label>3. Kaç yıldır İngilizce öğretmenliği yapıyorsunuz?</label><input type="number" id="teaching_years" min="0" max="60">
+    <label>4. En son tamamladığınız eğitim düzeyi</label><div class="opts">
+      <label><input type="radio" name="degree" value="BA">Lisans</label><label><input type="radio" name="degree" value="MA">Yüksek lisans</label>
+      <label><input type="radio" name="degree" value="PhD">Doktora</label></div>
+    <label>5. Görev yaptığınız kurumun düzeyi</label>
+    <select id="institution_level"><option value="">— Lütfen seçin —</option><option value="primary">İlkokul</option><option value="middle">Ortaokul</option>
+      <option value="high">Lise</option><option value="university">Üniversite</option><option value="private_language_school">Özel dil kursu</option>
+      <option value="other">Diğer</option></select>
+    <label>6. Anadiliniz</label><input type="text" id="native_language" placeholder="örneğin Türkçe">
+    <label>7. İngilizce ve anadiliniz dışında bildiğiniz diller</label><input type="text" id="other_languages" placeholder="örneğin Almanca, Fransızca — yoksa 'yok' yazın">
+    <label>8. İngilizcenin konuşulduğu bir ülkede toplam kaç ay bulundunuz?</label><input type="number" id="months_abroad" min="0" max="600" placeholder="Bulunmadıysanız 0 yazın">
   </div><div class="err" id="err"></div>
-  <div class="row"><button class="btn" id="go">Continue</button></div>`);
+  <div class="row"><button class="btn" id="go">Devam</button></div>`);
   while (true) {
     await waitClick('go');
     const v = id => document.getElementById(id).value.trim();
@@ -216,8 +220,8 @@ async function demographics() {
       native_language: v('native_language'), other_languages: v('other_languages'), months_abroad: v('months_abroad') };
     const missing = Object.entries(d).filter(([k, x]) => x === '').map(([k]) => k);
     const age = Number(d.age);
-    if (missing.length) { document.getElementById('err').textContent = 'Please answer all questions.'; continue; }
-    if (!(age >= 18 && age <= 80)) { document.getElementById('err').textContent = 'Please enter a valid age.'; continue; }
+    if (missing.length) { document.getElementById('err').textContent = 'Lütfen bütün soruları yanıtlayın.'; continue; }
+    if (!(age >= 18 && age <= 80)) { document.getElementById('err').textContent = 'Lütfen geçerli bir yaş girin.'; continue; }
     Object.assign(demo, d); record({ task: 'demographics', phase: 'demographics' }); return;
   }
 }
@@ -225,14 +229,14 @@ async function demographics() {
 /* ---------- Part 1: sentence completion (cloze) ---------- */
 async function clozeTrial(it, phase, idx, total) {
   screen(`${progress(idx, total)}<div class="fix">+</div>`); await pause(500);
-  screen(`${progress(idx, total)}<div class="tag">Part 1 · ${phase === 'practice' ? 'Practice' : 'Sentence ' + (idx + 1) + ' of ' + total}</div>
-    <div class="listen" id="ls">Listen to the sentence…</div>
-    <div class="center"><p>Type the <b>first word</b> that comes to mind to complete the sentence.</p>
+  screen(`${progress(idx, total)}<div class="tag">Bölüm 1 · ${phase === 'practice' ? 'Alıştırma' : 'Cümle ' + (idx + 1) + ' / ' + total}</div>
+    <div class="listen" id="ls">Cümleyi dinleyin…</div>
+    <div class="center"><p>Cümleyi tamamlayan, aklınıza gelen <b>ilk İngilizce kelimeyi</b> yazın.</p>
     <input type="text" id="ans" autocomplete="off" disabled style="max-width:360px;text-align:center"></div>
-    <div class="row"><button class="btn secondary" id="again" disabled>Listen again</button><button class="btn" id="go" disabled>Next</button></div>`);
+    <div class="row"><button class="btn secondary" id="again" disabled>Tekrar dinle</button><button class="btn" id="go" disabled>İleri</button></div>`);
   const ans = document.getElementById('ans'), go = document.getElementById('go'), again = document.getElementById('again');
   let replays = 0, t0;
-  const play = async () => { again.disabled = true; document.getElementById('ls').textContent = 'Listen to the sentence…'; await playAudio(it.audio);
+  const play = async () => { again.disabled = true; document.getElementById('ls').textContent = 'Cümleyi dinleyin…'; await playAudio(it.audio);
     document.getElementById('ls').textContent = ' '; again.disabled = false; ans.disabled = false; ans.focus(); if (t0 === undefined) t0 = nowMs(); };
   again.onclick = () => { replays++; play(); };
   ans.oninput = () => { go.disabled = ans.value.trim() === ''; };
@@ -248,13 +252,13 @@ async function ratingTrial(it, phase, idx, total, attention) {
   screen(`${progress(idx, total)}<div class="fix">+</div>`); await pause(500);
   const pics = shuffle([['target', it.target], ['d1', it.d1], ['d2', it.d2], ['d3', it.d3]]);
   const posNames = ['top_left', 'top_right', 'bottom_left', 'bottom_right'];
-  const head = attention ? `<p class="center"><b>Attention check:</b> ${attention.text}</p>`
-    : `<div class="listen" id="ls">Listen to the sentence…</div><p class="center">How plausible is each object as the <b>next word</b> of the sentence?</p>`;
-  screen(`${progress(idx, total)}<div class="tag">Part 2 · ${phase === 'practice' ? 'Practice' : 'Sentence ' + (idx + 1) + ' of ' + total}</div>${head}
+  const head = attention ? `<p class="center"><b>Dikkat kontrolü:</b> ${attention.text}</p>`
+    : `<div class="listen" id="ls">Cümleyi dinleyin…</div><p class="center">Her resim, cümlenin <b>bir sonraki kelimesi</b> olarak ne kadar uygun?</p>`;
+  screen(`${progress(idx, total)}<div class="tag">Bölüm 2 · ${phase === 'practice' ? 'Alıştırma' : 'Cümle ' + (idx + 1) + ' / ' + total}</div>${head}
     <div class="grid">${pics.map((p, i) => `<div class="cell"><img src="${esc(p[1])}" alt="">
       <div class="val" id="v${i}">–</div><input type="range" min="0" max="99" step="1" value="50" class="untouched" id="s${i}">
-      <div class="scale"><span>0 · implausible</span><span>99 · plausible</span></div></div>`).join('')}</div>
-    <div class="row">${attention ? '' : '<button class="btn secondary" id="again" disabled>Listen again</button>'}<button class="btn" id="go" disabled>Next</button></div>`);
+      <div class="scale"><span>0 · hiç uygun değil</span><span>99 · tamamen uygun</span></div></div>`).join('')}</div>
+    <div class="row">${attention ? '' : '<button class="btn secondary" id="again" disabled>Tekrar dinle</button>'}<button class="btn" id="go" disabled>İleri</button></div>`);
   const go = document.getElementById('go'), again = document.getElementById('again');
   const touched = [false, false, false, false]; let heard = !!attention, replays = 0, t0 = nowMs();
   const check = () => { go.disabled = !(heard && touched.every(Boolean)); };
@@ -262,7 +266,7 @@ async function ratingTrial(it, phase, idx, total, attention) {
     const mark = () => { touched[i] = true; s.classList.remove('untouched'); document.getElementById('v' + i).textContent = s.value; check(); };
     s.addEventListener('input', mark); s.addEventListener('pointerdown', () => setTimeout(mark, 0)); });
   if (!attention) {
-    const play = async () => { again.disabled = true; document.getElementById('ls').textContent = 'Listen to the sentence…'; await playAudio(it.audio);
+    const play = async () => { again.disabled = true; document.getElementById('ls').textContent = 'Cümleyi dinleyin…'; await playAudio(it.audio);
       document.getElementById('ls').textContent = ' '; again.disabled = false; heard = true; check(); };
     again.onclick = () => { replays++; play(); };
     await play();
@@ -279,11 +283,11 @@ async function ratingTrial(it, phase, idx, total, attention) {
 
 /* ---------- Part 3: picture naming ---------- */
 async function namingTrial(pic, phase, idx, total, attention) {
-  screen(`${progress(idx, total)}<div class="tag">Part 3 · Picture ${idx + 1} of ${total}</div>
-    ${attention ? `<p class="center" style="padding:80px 0 20px"><b>Attention check:</b> ${attention.text}</p>` : `<img class="bigimg" src="${esc(pic.src)}" alt="">`}
-    <div class="center"><p>${attention ? '' : 'What is this called in English? Type <b>one word</b> (or a short name).'}</p>
+  screen(`${progress(idx, total)}<div class="tag">Bölüm 3 · Resim ${idx + 1} / ${total}</div>
+    ${attention ? `<p class="center" style="padding:80px 0 20px"><b>Dikkat kontrolü:</b> ${attention.text}</p>` : `<img class="bigimg" src="${esc(pic.src)}" alt="">`}
+    <div class="center"><p>${attention ? '' : 'Bu resmin <b>İngilizce</b> adı nedir? <b>Tek kelime</b> (ya da kısa bir ad) yazın.'}</p>
     <input type="text" id="ans" autocomplete="off" style="max-width:360px;text-align:center"></div>
-    <div class="row">${attention ? '' : '<button class="btn secondary" id="idk">I don\'t know</button>'}<button class="btn" id="go" disabled>Next</button></div>`);
+    <div class="row">${attention ? '' : '<button class="btn secondary" id="idk">Bilmiyorum</button>'}<button class="btn" id="go" disabled>İleri</button></div>`);
   const ans = document.getElementById('ans'), go = document.getElementById('go'); ans.focus();
   const t0 = nowMs();
   ans.oninput = () => { go.disabled = ans.value.trim() === ''; };
@@ -296,8 +300,8 @@ async function namingTrial(pic, phase, idx, total, attention) {
 
 /* ---------- Part 4: LexTALE ---------- */
 async function lexTrial(l, idx, total) {
-  screen(`${progress(idx, total)}<div class="tag">Part 4 · ${idx + 1} of ${total}</div><div class="lexword">${esc(l.item)}</div>
-    <div class="row"><button class="btn" id="yes" style="min-width:140px">YES</button><button class="btn" id="no" style="min-width:140px">NO</button></div>`);
+  screen(`${progress(idx, total)}<div class="tag">Bölüm 4 · ${idx + 1} / ${total}</div><div class="lexword">${esc(l.item)}</div>
+    <div class="row"><button class="btn" id="yes" style="min-width:140px">EVET</button><button class="btn" id="no" style="min-width:140px">HAYIR</button></div>`);
   const t0 = nowMs();
   const resp = await new Promise(res => { document.getElementById('yes').onclick = () => res(1); document.getElementById('no').onclick = () => res(0); });
   const corr = resp === l.is_word ? 1 : 0;
@@ -310,7 +314,7 @@ async function lexTrial(l, idx, total) {
   await welcome();
   const failed = await preload();
   if (failed.length) {
-    screen(`<h2>Some materials could not be loaded</h2><p>Please check your internet connection and reload the page (F5).</p><p class="muted">${failed.slice(0, 5).map(esc).join(', ')}</p>`);
+    screen(`<h2>Bazı materyaller yüklenemedi</h2><p>Lütfen internet bağlantınızı kontrol edip sayfayı yenileyin (F5).</p><p class="muted">${failed.slice(0, 5).map(esc).join(', ')}</p>`);
     return;
   }
   await consent();
@@ -321,30 +325,30 @@ async function lexTrial(l, idx, total) {
   const prac = STIM.practice;
 
   // Part 1
-  await textScreen(`<h2>Part 1: Sentence completion</h2><div class="box">
-    <p>You will hear English sentences that stop before their last word, for example: <i>"She sliced the cheese with a sharp …"</i></p>
-    <p>Type the <b>first word that comes to mind</b> to complete each sentence. There are no right or wrong answers. Please do not think too long.</p>
-    <p>You can listen to a sentence again if you need to. You can press <b>Enter</b> instead of clicking Next.</p>
-    <p>You will first do 2 practice sentences. This part takes about 10 minutes.</p></div>`, 'Start the practice');
+  await textScreen(`<h2>Bölüm 1: Cümle tamamlama</h2><div class="box">
+    <p>Bu bölümde, son kelimesinden önce yarıda kesilen İngilizce cümleler dinleyeceksiniz. Örneğin: <i>"She sliced the cheese with a sharp …"</i></p>
+    <p>Her cümleyi dinledikten sonra, cümleyi tamamlamak için <b>aklınıza gelen ilk İngilizce kelimeyi</b> kutuya yazın. Doğru ya da yanlış cevap yoktur; lütfen çok uzun düşünmeyin.</p>
+    <p>Gerekirse <b>Tekrar dinle</b> düğmesiyle cümleyi yeniden dinleyebilirsiniz. <b>İleri</b> düğmesi yerine <b>Enter</b> tuşuna da basabilirsiniz.</p>
+    <p>Önce 2 alıştırma cümlesi yapacaksınız. Bu bölüm yaklaşık 10 dakika sürer.</p></div>`, 'Alıştırmayı başlat');
   for (let i = 0; i < 2; i++) await clozeTrial(prac[i], 'practice', i, 2);
-  await textScreen(`<h2>The practice is over.</h2><p>Part 1 will now begin. There are 72 sentences.</p>`, 'Begin Part 1');
+  await textScreen(`<h2>Alıştırma bitti.</h2><p>Şimdi Bölüm 1 başlıyor. Bu bölümde 72 cümle var; ilerlemenizi ekranın üstündeki çubuktan görebilirsiniz.</p>`, 'Bölüm 1\'i başlat');
   const clozeOrder = cut(constrainedShuffle(STIM.main));
   for (let i = 0; i < clozeOrder.length; i++) await clozeTrial(clozeOrder[i], 'main', i, clozeOrder.length);
   save('part1');
 
   // Part 2
-  await textScreen(`<h2>Part 1 is complete. Thank you!</h2><p>You may take a short break now. Click the button when you are ready to continue.</p>`, 'Continue to Part 2');
-  await textScreen(`<h2>Part 2: How plausible is each object?</h2><div class="box">
-    <p>You will hear the same kind of sentences again. This time, you will also see four pictures.</p>
-    <p>For <b>each picture</b>, use the slider to rate how plausible it is as the <b>next word</b> of the sentence:
-    <b>0</b> = completely implausible, <b>99</b> = completely plausible.</p>
-    <p>For example, after <i>"She sliced the cheese with a sharp …"</i>, a knife is very plausible, and a kite is implausible.</p>
-    <p>You must move all four sliders before you can continue. You can listen to the sentence again if you need to.</p>
-    <p>You will first do 2 practice sentences. This is the longest part; it takes about 30 minutes.</p></div>`, 'Start the practice');
+  await textScreen(`<h2>Bölüm 1 tamamlandı. Teşekkürler!</h2><p>İsterseniz şimdi kısa bir mola verebilirsiniz. Hazır olduğunuzda düğmeye tıklayın.</p>`, 'Bölüm 2\'ye geç');
+  await textScreen(`<h2>Bölüm 2: Resimlerin uygunluğunu puanlama</h2><div class="box">
+    <p>Bu bölümde yine yarıda kesilen İngilizce cümleler dinleyeceksiniz. Bu kez ekranda dört resim de göreceksiniz.</p>
+    <p><b>Her resim için</b>, altındaki kaydırıcıyı kullanarak o resmin cümlenin <b>bir sonraki kelimesi</b> olarak ne kadar uygun olduğunu puanlayın:
+    <b>0</b> = hiç uygun değil, <b>99</b> = tamamen uygun.</p>
+    <p>Örneğin <i>"She sliced the cheese with a sharp …"</i> cümlesinden sonra bıçak (<i>knife</i>) tamamen uygundur, uçurtma (<i>kite</i>) ise hiç uygun değildir.</p>
+    <p>Devam edebilmek için dört kaydırıcının hepsini hareket ettirmeniz gerekir. Gerekirse cümleyi tekrar dinleyebilirsiniz.</p>
+    <p>Önce 2 alıştırma cümlesi yapacaksınız. Bu, çalışmanın en uzun bölümüdür ve yaklaşık 30 dakika sürer.</p></div>`, 'Alıştırmayı başlat');
   for (let i = 0; i < 2; i++) await ratingTrial(prac[2 + i], 'practice', i, 2);
-  await textScreen(`<h2>The practice is over.</h2><p>Part 2 will now begin. There are 72 sentences, and you can see your progress at the top of the screen.</p>`, 'Begin Part 2');
+  await textScreen(`<h2>Alıştırma bitti.</h2><p>Şimdi Bölüm 2 başlıyor. Bu bölümde 72 cümle var; ilerlemenizi ekranın üstündeki çubuktan görebilirsiniz.</p>`, 'Bölüm 2\'yi başlat');
   const ratingOrder = cut(constrainedShuffle(STIM.main));
-  const att = [{ id: 'ATT1', text: 'Please move <b>all four sliders to 0</b>.', expected: '0' }, { id: 'ATT2', text: 'Please move <b>all four sliders to 99</b>.', expected: '99' }];
+  const att = [{ id: 'ATT1', text: 'Lütfen <b>dört kaydırıcının hepsini 0\'a</b> getirin.', expected: '0' }, { id: 'ATT2', text: 'Lütfen <b>dört kaydırıcının hepsini 99\'a</b> getirin.', expected: '99' }];
   const attAt = { [Math.floor(ratingOrder.length / 3)]: att[0], [Math.floor(2 * ratingOrder.length / 3)]: att[1] };
   for (let i = 0; i < ratingOrder.length; i++) {
     if (attAt[i]) await ratingTrial(prac[attAt[i].id === 'ATT1' ? 0 : 1], 'main', i, ratingOrder.length, attAt[i]);
@@ -353,10 +357,10 @@ async function lexTrial(l, idx, total) {
   save('part2');
 
   // Part 3
-  await textScreen(`<h2>Part 2 is complete. Thank you!</h2><p>You may take a short break now. Click the button when you are ready to continue.</p>`, 'Continue to Part 3');
-  await textScreen(`<h2>Part 3: Picture naming</h2><div class="box">
-    <p>You will see pictures one at a time. Type the <b>English name</b> of each picture (one word or a short name).</p>
-    <p>If you do not know the name, click <b>I don't know</b>. This part takes about 8 minutes.</p></div>`, 'Begin Part 3');
+  await textScreen(`<h2>Bölüm 2 tamamlandı. Teşekkürler!</h2><p>İsterseniz şimdi kısa bir mola verebilirsiniz. Hazır olduğunuzda düğmeye tıklayın.</p>`, 'Bölüm 3\'e geç');
+  await textScreen(`<h2>Bölüm 3: Resim adlandırma</h2><div class="box">
+    <p>Bu bölümde resimleri tek tek göreceksiniz. Her resmin <b>İngilizce adını</b> kutuya yazın (tek kelime ya da kısa bir ad).</p>
+    <p>Resmin İngilizce adını bilmiyorsanız <b>Bilmiyorum</b> düğmesine tıklayın. Bu bölüm yaklaşık 8 dakika sürer.</p></div>`, 'Bölüm 3\'ü başlat');
   let pics = [];
   for (const it of STIM.main) {
     pics.push({ src: it.target, role: 'target', item: it.item, condition: it.condition, critical: it.critical });
@@ -365,27 +369,27 @@ async function lexTrial(l, idx, total) {
   pics = cut(shuffle(pics));
   const nAtt = Math.floor(pics.length / 2);
   for (let i = 0; i < pics.length; i++) {
-    if (i === nAtt) await namingTrial(null, 'main', i, pics.length, { id: 'ATT3', text: 'Please type the word <b>blue</b> in the box below.', expected: 'blue' });
+    if (i === nAtt) await namingTrial(null, 'main', i, pics.length, { id: 'ATT3', text: 'Lütfen aşağıdaki kutuya <b>blue</b> kelimesini yazın.', expected: 'blue' });
     await namingTrial(pics[i], 'main', i, pics.length);
   }
 
   // Part 4
-  await textScreen(`<h2>Part 4: Vocabulary test</h2><div class="box">
-    <p>You will see a series of letter strings, one at a time. For each one, decide whether it is an existing English word or not.</p>
-    <p>Click <b>YES</b> if you think it is an existing English word. Click <b>NO</b> if you think it is not. If you are sure that the word exists, even if you do not know its exact meaning, you may click YES. If you are not sure whether it is a real word, click NO.</p>
-    <p>British English spelling is used (for example, <i>colour</i> instead of <i>color</i>). There is no time limit. This part takes about 5 minutes.</p></div>`, 'Begin Part 4');
+  await textScreen(`<h2>Bölüm 4: Kelime bilgisi testi</h2><div class="box">
+    <p>Bu son bölümde harf dizilerini tek tek göreceksiniz. Her biri için bunun var olan bir İngilizce kelime olup olmadığına karar verin.</p>
+    <p>Var olan bir İngilizce kelime olduğunu düşünüyorsanız <b>EVET</b>, olmadığını düşünüyorsanız <b>HAYIR</b> düğmesine tıklayın. Kelimenin tam anlamını bilmeseniz bile var olduğundan eminseniz EVET'i seçebilirsiniz. Gerçek bir kelime olup olmadığından emin değilseniz HAYIR'ı seçin.</p>
+    <p>İngiliz İngilizcesi yazımı kullanılmıştır (örneğin <i>color</i> yerine <i>colour</i>). Süre sınırı yoktur. Bu bölüm yaklaşık 5 dakika sürer.</p></div>`, 'Bölüm 4\'ü başlat');
   const lex = TEST ? STIM.lextale.slice(0, 6) : STIM.lextale;
   for (let i = 0; i < lex.length; i++) await lexTrial(lex[i], i, lex.length);
   lextaleScore = ((lexWordCorr / 40 * 100 + lexNonwordCorr / 20 * 100) / 2).toFixed(2);
 
   // Save and debrief
-  screen(`<h2>Saving your responses…</h2><p>Please do not close this window.</p>`);
+  screen(`<h2>Yanıtlarınız kaydediliyor…</h2><p>Lütfen bu pencereyi kapatmayın.</p>`);
   const ok = await save('complete');
   if (!ok) {
     const url = URL.createObjectURL(new Blob([toCSV()], { type: 'text/csv' }));
-    screen(`<h2>Your responses could not be sent automatically.</h2>
-      <p>Please click the button below to download your responses and send the file to <b>mertcetinokk@gmail.com</b>. Thank you!</p>
-      <div class="row"><a class="btn" href="${url}" download="norming_${PID}.csv" style="text-decoration:none">Download my responses</a></div>`);
+    screen(`<h2>Yanıtlarınız otomatik olarak gönderilemedi.</h2>
+      <p>Lütfen aşağıdaki düğmeye tıklayarak yanıtlarınızı indirin ve dosyayı <b>mertcetinokk@gmail.com</b> adresine e-postayla gönderin. Teşekkür ederiz!</p>
+      <div class="row"><a class="btn" href="${url}" download="norming_${PID}.csv" style="text-decoration:none">Yanıtlarımı indir</a></div>`);
     await pause(400);
   }
   const dl = ok ? '' : app.innerHTML;
