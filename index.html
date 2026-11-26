@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentence Norming Study</title>
+<style>
+  :root { --ink:#1b1b1b; --muted:#6b6b6b; --line:#d9d9d9; --accent:#1f4e79; --bg:#ffffff; --soft:#f4f6f8; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family: Arial, Helvetica, sans-serif; }
+  body { min-height:100vh; }
+  #app { max-width:980px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 12px; }
+  h2 { font-size:22px; margin:0 0 14px; }
+  p, li { font-size:18px; line-height:1.55; }
+  .muted { color:var(--muted); }
+  .center { text-align:center; }
+  .btn { font-size:18px; padding:12px 26px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  .btn.secondary { background:#fff; color:var(--accent); }
+  .btn:disabled { opacity:.35; cursor:not-allowed; }
+  .row { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:22px; }
+  .progress { height:6px; background:var(--soft); border-radius:3px; margin:0 0 18px; overflow:hidden; }
+  .progress > div { height:100%; background:var(--accent); width:0; }
+  .tag { font-size:14px; color:var(--muted); margin-bottom:6px; }
+  .fix { font-size:56px; text-align:center; padding:120px 0; }
+  .listen { text-align:center; padding:30px 0 10px; font-size:18px; color:var(--muted); }
+  input[type=text], input[type=number], select { font-size:18px; padding:10px 12px; border:1px solid #bbb; border-radius:6px; width:100%; max-width:420px; }
+  .form label { display:block; font-weight:bold; margin:18px 0 6px; font-size:17px; }
+  .form .opts label { display:inline-flex; align-items:center; gap:6px; font-weight:normal; margin:4px 18px 4px 0; }
+  .form .opts input { width:18px; height:18px; }
+  .err { color:#b00020; font-size:16px; min-height:22px; margin-top:10px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:20px 28px; margin-top:10px; }
+  .cell { border:1px solid var(--line); border-radius:10px; padding:12px; text-align:center; }
+  .cell img { width:190px; height:190px; object-fit:contain; display:block; margin:0 auto 6px; }
+  .scale { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); }
+  .val { font-size:16px; font-weight:bold; height:20px; }
+  input[type=range] { width:100%; }
+  input[type=range].untouched::-webkit-slider-thumb { opacity:0; }
+  input[type=range].untouched::-moz-range-thumb { opacity:0; }
+  .bigimg { width:300px; height:300px; object-fit:contain; display:block; margin:10px auto 18px; }
+  .box { background:var(--soft); border-radius:10px; padding:18px 22px; }
+  .consent p { font-size:16px; }
+  .consent { max-height:60vh; overflow-y:auto; border:1px solid var(--line); border-radius:10px; padding:6px 20px; }
+  .lexword { font-size:44px; text-align:center; padding:90px 0 30px; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ================= CONFIGURATION ================= */
+const DATAPIPE_ID = "oPqc438f3jNl";   // DataPipe experiment ID
+const STIM = {"main": [{"item": "TC01", "condition": "TC", "critical": "Taxi", "sentence": "She looked at the taxi and its", "audio": "audio/tc_taxi.wav", "target": "images/driver.png", "d1": "images/sewing_machine.png", "d2": "images/cement_mixer.png", "d3": "images/puzzle.png", "competitor": ""}, {"item": "TC02", "condition": "TC", "critical": "Train", "sentence": "She waited for the train on the", "audio": "audio/tc_train.wav", "target": "images/train_station.png", "d1": "images/necklace.png", "d2": "images/squirrel.png", "d3": "images/tea.png", "competitor": ""}, {"item": "TC03", "condition": "TC", "critical": "Hotel", "sentence": "He went into the hotel and walked to the", "audio": "audio/tc_hotel.wav", "target": "images/reception.png", "d1": "images/oyster.png", "d2": "images/shark.png", "d3": "images/kindergarten.png", "competitor": ""}, {"item": "TC04", "condition": "TC", "critical": "Uniform", "sentence": "She washed the uniform in a", "audio": "audio/tc_uniform.wav", "target": "images/washing_machine.png", "d1": "images/dartboard.png", "d2": "images/ice_bag.png", "d3": "images/stapler.png", "competitor": ""}, {"item": "TC05", "condition": "TC", "critical": "Coffee", "sentence": "She put the coffee into a", "audio": "audio/tc_coffee.wav", "target": "images/mug.png", "d1": "images/lamp.png", "d2": "images/ladybug.png", "d3": "images/bicycle.png", "competitor": ""}, {"item": "TC06", "condition": "TC", "critical": "Tomato", "sentence": "She put the tomato on her", "audio": "audio/tc_tomato.wav", "target": "images/pizza.png", "d1": "images/cactus.png", "d2": "images/croissant.png", "d3": "images/sunglasses.png", "competitor": ""}, {"item": "TC07", "condition": "TC", "critical": "Potato", "sentence": "He put the potato into the", "audio": "audio/tc_potato.wav", "target": "images/electric_fryer.png", "d1": "images/binoculars.png", "d2": "images/turtle.png", "d3": "images/sunflower.png", "competitor": ""}, {"item": "TC08", "condition": "TC", "critical": "Police", "sentence": "He heard the police and their", "audio": "audio/tc_police.wav", "target": "images/siren.png", "d1": "images/butterfly.png", "d2": "images/vacuum_cleaner.png", "d3": "images/camera.png", "competitor": ""}, {"item": "TC09", "condition": "TC", "critical": "Champion", "sentence": "He saw the champion with his", "audio": "audio/tc_champion.wav", "target": "images/medal.png", "d1": "images/padlock.png", "d2": "images/pear.png", "d3": "images/shield.png", "competitor": ""}, {"item": "TC10", "condition": "TC", "critical": "Professor", "sentence": "He saw the professor in front of the", "audio": "audio/tc_professor.wav", "target": "images/blackboard.png", "d1": "images/umbrella.png", "d2": "images/oven.png", "d3": "images/alarm_clock.png", "competitor": ""}, {"item": "TC11", "condition": "TC", "critical": "Pilot", "sentence": "He met the pilot in the", "audio": "audio/tc_pilot.wav", "target": "images/jet_plane.png", "d1": "images/unicorn.png", "d2": "images/post_office.png", "d3": "images/kiosk.png", "competitor": ""}, {"item": "TC12", "condition": "TC", "critical": "Doctor", "sentence": "He saw the doctor holding a", "audio": "audio/tc_doctor.wav", "target": "images/stethoscope.png", "d1": "images/magnet.png", "d2": "images/abacus.png", "d3": "images/hairdryer.png", "competitor": ""}, {"item": "TC13", "condition": "TC", "critical": "Corridor", "sentence": "She stood in the corridor next to the", "audio": "audio/tc_corridor.wav", "target": "images/door.png", "d1": "images/kangaroo.png", "d2": "images/airport.png", "d3": "images/toaster.png", "competitor": ""}, {"item": "TC14", "condition": "TC", "critical": "Restaurant", "sentence": "She sat in the restaurant and called the", "audio": "audio/tc_restaurant.wav", "target": "images/waiter.png", "d1": "images/peacock.png", "d2": "images/snowman.png", "d3": "images/elephant.png", "competitor": ""}, {"item": "TC15", "condition": "TC", "critical": "Captain", "sentence": "She walked across the deck to greet the captain of the", "audio": "audio/tc_captain.wav", "target": "images/ship.png", "d1": "images/house.png", "d2": "images/motorcycle.png", "d3": "images/horse.png", "competitor": ""}, {"item": "TC16", "condition": "TC", "critical": "Television", "sentence": "He turned on the television with the", "audio": "audio/tc_television.wav", "target": "images/remote_control.png", "d1": "images/bridge.png", "d2": "images/grapes.png", "d3": "images/flag.png", "competitor": ""}, {"item": "TC17", "condition": "TC", "critical": "Ambulance", "sentence": "She followed the ambulance to the", "audio": "audio/tc_ambulance.wav", "target": "images/hospital.png", "d1": "images/crab.png", "d2": "images/plum.png", "d3": "images/rose.png", "competitor": ""}, {"item": "TC18", "condition": "TC", "critical": "Museum", "sentence": "They visited the museum to see the old", "audio": "audio/tc_museum.wav", "target": "images/statue.png", "d1": "images/shovel.png", "d2": "images/donkey.png", "d3": "images/button.png", "competitor": ""}, {"item": "TC19", "condition": "TC", "critical": "Football", "sentence": "He kicked the football into the", "audio": "audio/tc_football.wav", "target": "images/goal.png", "d1": "images/mailbox.png", "d2": "images/teapot.png", "d3": "images/hedgehog.png", "competitor": ""}, {"item": "TC20", "condition": "TC", "critical": "Shampoo", "sentence": "She put the shampoo on her", "audio": "audio/tc_shampoo.wav", "target": "images/hair.png", "d1": "images/kettle.png", "d2": "images/deer.png", "d3": "images/saddle.png", "competitor": ""}, {"item": "TC21", "condition": "TC", "critical": "Pyjamas", "sentence": "He wore the pyjamas in his", "audio": "audio/tc_pyjamas.wav", "target": "images/bedroom.png", "d1": "images/goose.png", "d2": "images/map.png", "d3": "images/cloud.png", "competitor": ""}, {"item": "TC22", "condition": "TC", "critical": "Panda", "sentence": "She saw the panda eating some", "audio": "audio/tc_panda.wav", "target": "images/bamboo.png", "d1": "images/harmonica.png", "d2": "images/yo_yo.png", "d3": "images/screwdriver.png", "competitor": ""}, {"item": "TC23", "condition": "TC", "critical": "Ketchup", "sentence": "He put the ketchup on his", "audio": "audio/tc_ketchup.wav", "target": "images/hot_dog.png", "d1": "images/lightning.png", "d2": "images/spider.png", "d3": "images/wheelbarrow.png", "competitor": ""}, {"item": "TC24", "condition": "TC", "critical": "Basketball", "sentence": "He threw the basketball into the", "audio": "audio/tc_basketball.wav", "target": "images/hoop.png", "d1": "images/rooster.png", "d2": "images/parachute.png", "d3": "images/daisy.png", "competitor": ""}, {"item": "NC01", "condition": "NC", "critical": "Bottle", "sentence": "She put the bottle in the", "audio": "audio/nc_bottle.wav", "target": "images/refrigerator.png", "d1": "images/helicopter.png", "d2": "images/globe.png", "d3": "images/socks.png", "competitor": ""}, {"item": "NC02", "condition": "NC", "critical": "Umbrella", "sentence": "She opened the umbrella because of the", "audio": "audio/nc_umbrella.wav", "target": "images/rain.png", "d1": "images/bagel.png", "d2": "images/starfish.png", "d3": "images/coconut.png", "competitor": ""}, {"item": "NC03", "condition": "NC", "critical": "Apple", "sentence": "She picked the apple from the", "audio": "audio/nc_apple.wav", "target": "images/tree.png", "d1": "images/lollipop.png", "d2": "images/raincoat.png", "d3": "images/igloo.png", "competitor": ""}, {"item": "NC04", "condition": "NC", "critical": "Farmer", "sentence": "She talked to the farmer about his", "audio": "audio/nc_farmer.wav", "target": "images/cow.png", "d1": "images/frisbee.png", "d2": "images/sneakers.png", "d3": "images/trap.png", "competitor": ""}, {"item": "NC05", "condition": "NC", "critical": "Ladder", "sentence": "He climbed the ladder to change the", "audio": "audio/nc_ladder.wav", "target": "images/light_bulb.png", "d1": "images/cello.png", "d2": "images/camel.png", "d3": "images/volcano.png", "competitor": ""}, {"item": "NC06", "condition": "NC", "critical": "Gloves", "sentence": "He wore the gloves to make a", "audio": "audio/nc_gloves.wav", "target": "images/snowball.png", "d1": "images/tent.png", "d2": "images/flashlight.png", "d3": "images/cat.png", "competitor": ""}, {"item": "NC07", "condition": "NC", "critical": "Soup", "sentence": "She poured the soup into a", "audio": "audio/nc_soup.wav", "target": "images/bowl.png", "d1": "images/pyramid.png", "d2": "images/helmet.png", "d3": "images/microphone.png", "competitor": ""}, {"item": "NC08", "condition": "NC", "critical": "Onion", "sentence": "He chopped the onion for the", "audio": "audio/nc_onion.wav", "target": "images/kebab.png", "d1": "images/bus_stop.png", "d2": "images/hand_dryer.png", "d3": "images/donut.png", "competitor": ""}, {"item": "NC09", "condition": "NC", "critical": "Rabbit", "sentence": "She gave the rabbit a fresh", "audio": "audio/nc_rabbit.wav", "target": "images/carrot.png", "d1": "images/balloon.png", "d2": "images/blender.png", "d3": "images/crayons.png", "competitor": ""}, {"item": "NC10", "condition": "NC", "critical": "Flower", "sentence": "She placed the flower inside a", "audio": "audio/nc_flower.wav", "target": "images/vase.png", "d1": "images/ukulele.png", "d2": "images/mouse.png", "d3": "images/sofa.png", "competitor": ""}, {"item": "NC11", "condition": "NC", "critical": "Milk", "sentence": "She drank the milk with some", "audio": "audio/nc_milk.wav", "target": "images/cookies.png", "d1": "images/ruler.png", "d2": "images/usb_flash_drive.png", "d3": "images/swimsuit.png", "competitor": ""}, {"item": "NC12", "condition": "NC", "critical": "Book", "sentence": "She put the book on a", "audio": "audio/nc_book.wav", "target": "images/shelf.png", "d1": "images/jellyfish.png", "d2": "images/comb.png", "d3": "images/soap.png", "competitor": ""}, {"item": "NC13", "condition": "NC", "critical": "Nurse", "sentence": "She saw the nurse holding a", "audio": "audio/nc_nurse.wav", "target": "images/syringe.png", "d1": "images/walrus.png", "d2": "images/banjo.png", "d3": "images/cabbage.png", "competitor": ""}, {"item": "NC14", "condition": "NC", "critical": "Firefighter", "sentence": "He saw the firefighter with his", "audio": "audio/nc_firefighter.wav", "target": "images/hose.png", "d1": "images/monkey.png", "d2": "images/zipper.png", "d3": "images/popcorn.png", "competitor": ""}, {"item": "NC15", "condition": "NC", "critical": "Squirrel", "sentence": "She saw the squirrel eating some", "audio": "audio/nc_squirrel.wav", "target": "images/nuts.png", "d1": "images/dustbin.png", "d2": "images/fan.png", "d3": "images/pine_tree.png", "competitor": ""}, {"item": "NC16", "condition": "NC", "critical": "Plane", "sentence": "She looked at the plane and its", "audio": "audio/nc_plane.wav", "target": "images/wings.png", "d1": "images/cucumber.png", "d2": "images/mask.png", "d3": "images/raccoon.png", "competitor": ""}, {"item": "NC17", "condition": "NC", "critical": "Garden", "sentence": "She worked in the garden with a", "audio": "audio/nc_garden.wav", "target": "images/rake.png", "d1": "images/llama.png", "d2": "images/whistle.png", "d3": "images/rhino.png", "competitor": ""}, {"item": "NC18", "condition": "NC", "critical": "Egg", "sentence": "She broke the egg into a", "audio": "audio/nc_egg.wav", "target": "images/pan.png", "d1": "images/ant.png", "d2": "images/flute.png", "d3": "images/skunk.png", "competitor": ""}, {"item": "NC19", "condition": "NC", "critical": "Bird", "sentence": "She saw the bird sitting in its", "audio": "audio/nc_bird.wav", "target": "images/nest.png", "d1": "images/covered_wagon.png", "d2": "images/radish.png", "d3": "images/muffin.png", "competitor": ""}, {"item": "NC20", "condition": "NC", "critical": "Forest", "sentence": "They walked through the forest and saw a", "audio": "audio/nc_forest.wav", "target": "images/wolf.png", "d1": "images/sled.png", "d2": "images/jar.png", "d3": "images/surfboard.png", "competitor": ""}, {"item": "NC21", "condition": "NC", "critical": "Butcher", "sentence": "She saw the butcher cutting the", "audio": "audio/nc_butcher.wav", "target": "images/shank.png", "d1": "images/caterpillar.png", "d2": "images/crown.png", "d3": "images/hippo.png", "competitor": ""}, {"item": "NC22", "condition": "NC", "critical": "Cave", "sentence": "He looked inside the cave and found a", "audio": "audio/nc_cave.wav", "target": "images/bat.png", "d1": "images/tricycle.png", "d2": "images/doghouse.png", "d3": "images/paperclip.png", "competitor": ""}, {"item": "NC23", "condition": "NC", "critical": "Mirror", "sentence": "She looked into the mirror and put on her", "audio": "audio/nc_mirror.wav", "target": "images/lipstick.png", "d1": "images/whale.png", "d2": "images/gorilla.png", "d3": "images/stillson_wrench.png", "competitor": ""}, {"item": "NC24", "condition": "NC", "critical": "Towel", "sentence": "She hung the towel next to the", "audio": "audio/nc_towel.wav", "target": "images/shower.png", "d1": "images/gong.png", "d2": "images/dominos.png", "d3": "images/marbles.png", "competitor": ""}, {"item": "FC01", "condition": "FC", "critical": "Pasta", "sentence": "The waiter served the pasta with some", "audio": "audio/fc_pasta.wav", "target": "images/sauce.png", "d1": "images/candles.png", "d2": "images/teddy_bear.png", "d3": "images/skateboard.png", "competitor": "images/candles.png"}, {"item": "FC02", "condition": "FC", "critical": "Fabric", "sentence": "The fabric was made of", "audio": "audio/fc_fabric.wav", "target": "images/cotton.png", "d1": "images/brick.png", "d2": "images/corn.png", "d3": "images/pineapple.png", "competitor": "images/brick.png"}, {"item": "FC03", "condition": "FC", "critical": "Closet", "sentence": "He cleaned the closet with a", "audio": "audio/fc_closet.wav", "target": "images/cleaning_cloth.png", "d1": "images/toilet_brush.png", "d2": "images/door_handle.png", "d3": "images/shoe.png", "competitor": "images/toilet_brush.png"}, {"item": "FC04", "condition": "FC", "critical": "Axe", "sentence": "He put the axe next to the", "audio": "audio/fc_axe.wav", "target": "images/logs.png", "d1": "images/wheel.png", "d2": "images/beach.png", "d3": "images/microwave.png", "competitor": "images/wheel.png"}, {"item": "FC05", "condition": "FC", "critical": "Box", "sentence": "The worker sealed the box with a", "audio": "audio/fc_box.wav", "target": "images/tape.png", "d1": "images/gloves.png", "d2": "images/hourglass.png", "d3": "images/parrot.png", "competitor": "images/gloves.png"}, {"item": "FC06", "condition": "FC", "critical": "Sandal", "sentence": "He secured the sandal with its", "audio": "audio/fc_sandal.wav", "target": "images/strap.png", "d1": "images/anchor.png", "d2": "images/flamingo.png", "d3": "images/heater.png", "competitor": "images/anchor.png"}, {"item": "FC07", "condition": "FC", "critical": "Dish", "sentence": "She cleaned the dish with a soft", "audio": "audio/fc_dish.wav", "target": "images/sponge.png", "d1": "images/toothbrush.png", "d2": "images/eraser.png", "d3": "images/paintbrush.png", "competitor": "images/toothbrush.png"}, {"item": "FC08", "condition": "FC", "critical": "Pill", "sentence": "She put the pill into her", "audio": "audio/fc_pill.wav", "target": "images/mouth.png", "d1": "images/robot.png", "d2": "images/flower.png", "d3": "images/brush.png", "competitor": "images/robot.png"}, {"item": "FC09", "condition": "FC", "critical": "Fish", "sentence": "She put the fish into the", "audio": "audio/fc_fish.wav", "target": "images/aquarium.png", "d1": "images/socket.png", "d2": "images/coffee_grinder.png", "d3": "images/iron.png", "competitor": "images/socket.png"}, {"item": "FC10", "condition": "FC", "critical": "Leaf", "sentence": "The leaf floated in the", "audio": "audio/fc_leaf.wav", "target": "images/pond.png", "d1": "images/bathtub.png", "d2": "images/pillow.png", "d3": "images/owl.png", "competitor": "images/bathtub.png"}, {"item": "FC11", "condition": "FC", "critical": "Bay", "sentence": "The bay protected the small", "audio": "audio/fc_bay.wav", "target": "images/sailboat.png", "d1": "images/child.png", "d2": "images/hammer.png", "d3": "images/compass.png", "competitor": "images/child.png"}, {"item": "FC12", "condition": "FC", "critical": "Bell", "sentence": "She wrapped the bell with a", "audio": "audio/fc_bell.wav", "target": "images/ribbon.png", "d1": "images/belt.png", "d2": "images/book.png", "d3": "images/pencil_sharpener.png", "competitor": "images/belt.png"}, {"item": "FC13", "condition": "FC", "critical": "Band", "sentence": "The band was on the", "audio": "audio/fc_band.wav", "target": "images/stage.png", "d1": "images/package.png", "d2": "images/tractor.png", "d3": "images/snail.png", "competitor": "images/package.png"}, {"item": "FC14", "condition": "FC", "critical": "Car", "sentence": "The car caused an", "audio": "audio/fc_car.wav", "target": "images/accident.png", "d1": "images/avalanche.png", "d2": "images/cherry.png", "d3": "images/saxophone.png", "competitor": "images/avalanche.png"}, {"item": "FC15", "condition": "FC", "critical": "Dam", "sentence": "They looked at the dam and the big", "audio": "audio/fc_dam.wav", "target": "images/lake.png", "d1": "images/chimney.png", "d2": "images/strawberry.png", "d3": "images/hamburger.png", "competitor": "images/chimney.png"}, {"item": "FC16", "condition": "FC", "critical": "Eye", "sentence": "She looked at the eye through a", "audio": "audio/fc_eye.wav", "target": "images/magnifying_glass.png", "d1": "images/telescope.png", "d2": "images/pepper.png", "d3": "images/banana.png", "competitor": "images/telescope.png"}, {"item": "FC17", "condition": "FC", "critical": "Kayak", "sentence": "He carried the kayak down to the", "audio": "audio/fc_kayak.wav", "target": "images/river.png", "d1": "images/ski_run.png", "d2": "images/sandwich.png", "d3": "images/bee.png", "competitor": "images/ski_run.png"}, {"item": "FC18", "condition": "FC", "critical": "Lamb", "sentence": "She saw the lamb next to the", "audio": "audio/fc_lamb.wav", "target": "images/sheep.png", "d1": "images/desk.png", "d2": "images/calculator.png", "d3": "images/rocket.png", "competitor": "images/desk.png"}, {"item": "FC19", "condition": "FC", "critical": "Harp", "sentence": "He read about the history of the harp and the", "audio": "audio/fc_harp.wav", "target": "images/piano.png", "d1": "images/tank.png", "d2": "images/spinach.png", "d3": "images/smartwatch.png", "competitor": "images/tank.png"}, {"item": "FC20", "condition": "FC", "critical": "Apartment", "sentence": "She looked at the apartment with its", "audio": "audio/fc_apartment.wav", "target": "images/kitchen.png", "d1": "images/roof.png", "d2": "images/christmas_tree.png", "d3": "images/lighthouse.png", "competitor": "images/roof.png"}, {"item": "FC21", "condition": "FC", "critical": "College", "sentence": "She saw the college students on the", "audio": "audio/fc_college.wav", "target": "images/lawn.png", "d1": "images/seesaw.png", "d2": "images/feather.png", "d3": "images/broom.png", "competitor": "images/seesaw.png"}, {"item": "FC22", "condition": "FC", "critical": "Laugh", "sentence": "She drew the laugh with a big", "audio": "audio/fc_laugh.wav", "target": "images/smile.png", "d1": "images/speech_bubble.png", "d2": "images/dustpan.png", "d3": "images/pinecone.png", "competitor": "images/speech_bubble.png"}, {"item": "FC23", "condition": "FC", "critical": "Mama", "sentence": "The baby looked for her mama and her", "audio": "audio/fc_mama.wav", "target": "images/father.png", "d1": "images/spoon.png", "d2": "images/pirate.png", "d3": "images/tulip.png", "competitor": "images/spoon.png"}, {"item": "FC24", "condition": "FC", "critical": "Hay", "sentence": "He looked at the hay in the", "audio": "audio/fc_hay.wav", "target": "images/barn.png", "d1": "images/raise_a_hand.png", "d2": "images/cupcake.png", "d3": "images/lobster.png", "competitor": "images/raise_a_hand.png"}], "practice": [{"item": "PR1", "condition": "PRACTICE", "critical": "Cheese", "sentence": "She sliced the cheese with a sharp", "audio": "audio/prac_cheese.wav", "target": "images/knife.png", "d1": "images/kite.png", "d2": "images/drum.png", "d3": "images/wallet.png", "competitor": ""}, {"item": "PR2", "condition": "PRACTICE", "critical": "Door", "sentence": "He locked the door with his", "audio": "audio/prac_door.wav", "target": "images/key.png", "d1": "images/tiger.png", "d2": "images/lemon.png", "d3": "images/rainbow.png", "competitor": ""}, {"item": "PR3", "condition": "PRACTICE", "critical": "Letter", "sentence": "She wrote the letter with a blue", "audio": "audio/prac_letter.wav", "target": "images/pen.png", "d1": "images/giraffe.png", "d2": "images/pumpkin.png", "d3": "images/mushroom.png", "competitor": ""}, {"item": "PR4", "condition": "PRACTICE", "critical": "Paper", "sentence": "She cut the paper with the", "audio": "audio/prac_paper.wav", "target": "images/scissors.png", "d1": "images/snake.png", "d2": "images/zebra.png", "d3": "images/trumpet.png", "competitor": ""}], "lextale": [{"item": "platery", "is_word": 0, "dummy": 1}, {"item": "denial", "is_word": 1, "dummy": 1}, {"item": "generic", "is_word": 1, "dummy": 1}, {"item": "mensible", "is_word": 0, "dummy": 0}, {"item": "scornful", "is_word": 1, "dummy": 0}, {"item": "stoutly", "is_word": 1, "dummy": 0}, {"item": "ablaze", "is_word": 1, "dummy": 0}, {"item": "kermshaw", "is_word": 0, "dummy": 0}, {"item": "moonlit", "is_word": 1, "dummy": 0}, {"item": "lofty", "is_word": 1, "dummy": 0}, {"item": "hurricane", "is_word": 1, "dummy": 0}, {"item": "flaw", "is_word": 1, "dummy": 0}, {"item": "alberation", "is_word": 0, "dummy": 0}, {"item": "unkempt", "is_word": 1, "dummy": 0}, {"item": "breeding", "is_word": 1, "dummy": 0}, {"item": "festivity", "is_word": 1, "dummy": 0}, {"item": "screech", "is_word": 1, "dummy": 0}, {"item": "savoury", "is_word": 1, "dummy": 0}, {"item": "plaudate", "is_word": 0, "dummy": 0}, {"item": "shin", "is_word": 1, "dummy": 0}, {"item": "fluid", "is_word": 1, "dummy": 0}, {"item": "spaunch", "is_word": 0, "dummy": 0}, {"item": "allied", "is_word": 1, "dummy": 0}, {"item": "slain", "is_word": 1, "dummy": 0}, {"item": "recipient", "is_word": 1, "dummy": 0}, {"item": "exprate", "is_word": 0, "dummy": 0}, {"item": "eloquence", "is_word": 1, "dummy": 0}, {"item": "cleanliness", "is_word": 1, "dummy": 0}, {"item": "dispatch", "is_word": 1, "dummy": 0}, {"item": "rebondicate", "is_word": 0, "dummy": 0}, {"item": "ingenious", "is_word": 1, "dummy": 0}, {"item": "bewitch", "is_word": 1, "dummy": 0}, {"item": "skave", "is_word": 0, "dummy": 0}, {"item": "plaintively", "is_word": 1, "dummy": 0}, {"item": "kilp", "is_word": 0, "dummy": 0}, {"item": "interfate", "is_word": 0, "dummy": 0}, {"item": "hasty", "is_word": 1, "dummy": 0}, {"item": "lengthy", "is_word": 1, "dummy": 0}, {"item": "fray", "is_word": 1, "dummy": 0}, {"item": "crumper", "is_word": 0, "dummy": 0}, {"item": "upkeep", "is_word": 1, "dummy": 0}, {"item": "majestic", "is_word": 1, "dummy": 0}, {"item": "magrity", "is_word": 0, "dummy": 0}, {"item": "nourishment", "is_word": 1, "dummy": 0}, {"item": "abergy", "is_word": 0, "dummy": 0}, {"item": "proom", "is_word": 0, "dummy": 0}, {"item": "turmoil", "is_word": 1, "dummy": 0}, {"item": "carbohydrate", "is_word": 1, "dummy": 0}, {"item": "scholar", "is_word": 1, "dummy": 0}, {"item": "turtle", "is_word": 1, "dummy": 0}, {"item": "fellick", "is_word": 0, "dummy": 0}, {"item": "destription", "is_word": 0, "dummy": 0}, {"item": "cylinder", "is_word": 1, "dummy": 0}, {"item": "censorship", "is_word": 1, "dummy": 0}, {"item": "celestial", "is_word": 1, "dummy": 0}, {"item": "rascal", "is_word": 1, "dummy": 0}, {"item": "purrage", "is_word": 0, "dummy": 0}, {"item": "pulsh", "is_word": 0, "dummy": 0}, {"item": "muddy", "is_word": 1, "dummy": 0}, {"item": "quirty", "is_word": 0, "dummy": 0}, {"item": "pudour", "is_word": 0, "dummy": 0}, {"item": "listless", "is_word": 1, "dummy": 0}, {"item": "wrought", "is_word": 1, "dummy": 0}]};
+/* ================================================= */
+
+const params = new URLSearchParams(location.search);
+const TEST = params.get('test') === '1';
+const app = document.getElementById('app');
+const PID = String(Math.floor(100000 + Math.random() * 900000));
+const START = new Date();
+const STAMP = START.toISOString().replace(/[:.]/g, '-');
+const rows = [];
+const demo = {};
+let lexWordCorr = 0, lexNonwordCorr = 0, lextaleScore = '';
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const nowMs = () => performance.now();
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function constrainedShuffle(items) {           // no more than 3 items of the same condition in a row
+  let best = items.slice();
+  for (let attempt = 0; attempt < 2000; attempt++) {
+    const a = shuffle(items.slice()); let ok = true, streak = 1;
+    for (let i = 1; i < a.length; i++) { streak = a[i].condition === a[i - 1].condition ? streak + 1 : 1; if (streak > 3) { ok = false; break; } }
+    if (ok) return a; best = a;
+  }
+  return best;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function base(p) { return p.split('/').pop().replace('.png', ''); }
+
+function record(r) {
+  rows.push(Object.assign({ participant: PID, trial_no: rows.length + 1, task: '', phase: '', item: '', condition: '', critical: '', sentence: '', audio: '',
+    picture: '', picture_role: '', position: '', response: '', correct: '', rt_ms: '', replays: '', timestamp: new Date().toISOString() }, r));
+}
+
+function toCSV() {
+  const demoKeys = ['age','gender','teaching_years','degree','institution_level','native_language','other_languages','months_abroad'];
+  const cols = ['participant','trial_no','task','phase','item','condition','critical','sentence','audio','picture','picture_role','position','response','correct','rt_ms','replays','timestamp']
+    .concat(demoKeys, ['lextale_score','session_start']);
+  const q = v => { v = (v === undefined || v === null) ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const lines = [cols.join(',')];
+  for (const r of rows) {
+    const full = Object.assign({}, r, demo, { lextale_score: lextaleScore, session_start: START.toISOString() });
+    lines.push(cols.map(c => q(full[c])).join(','));
+  }
+  return lines.join('\n');
+}
+
+async function save(label) {
+  const filename = PID + '_' + STAMP + '_' + label + '.csv';
+  if (DATAPIPE_ID.startsWith('__')) { console.log('No DataPipe ID set; not uploading', filename); return true; }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch('https://pipe.jspsych.org/api/data/', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: '*/*' },
+        body: JSON.stringify({ experimentID: DATAPIPE_ID, filename, data: toCSV() })
+      });
+      if (res.ok) return true;
+      console.error('DataPipe status', res.status, await res.text());
+    } catch (e) { console.error('DataPipe error', e); }
+    await pause(1500);
+  }
+  return false;
+}
+
+function screen(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+function waitClick(id) { return new Promise(res => document.getElementById(id).addEventListener('click', res, { once: true })); }
+function progress(done, total) { return `<div class="progress"><div style="width:${Math.round(100 * done / total)}%"></div></div>`; }
+
+async function textScreen(html, btn = 'Continue') {
+  screen(`${html}<div class="row"><button class="btn" id="go">${btn}</button></div>`);
+  await waitClick('go');
+}
+
+/* ---------- preloading ---------- */
+const audioCache = {}, imgCache = {};
+async function preload() {
+  const imgs = new Set(), auds = new Set(['audio/sound_check.wav']);
+  for (const r of STIM.main.concat(STIM.practice)) { ['target','d1','d2','d3'].forEach(k => imgs.add(r[k])); auds.add(r.audio); }
+  const all = [...imgs].map(s => ['img', s]).concat([...auds].map(s => ['aud', s]));
+  let done = 0, failed = [];
+  screen(`<h2>Loading the study materials…</h2><p class="muted">This takes a few seconds. Please wait.</p><div class="progress"><div id="lp"></div></div>`);
+  const bump = () => { done++; const el = document.getElementById('lp'); if (el) el.style.width = Math.round(100 * done / all.length) + '%'; };
+  await Promise.all(all.map(([t, src]) => new Promise(res => {
+    if (t === 'img') { const im = new Image(); im.onload = () => { imgCache[src] = im; bump(); res(); }; im.onerror = () => { failed.push(src); bump(); res(); }; im.src = src; }
+    else { fetch(src).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { audioCache[src] = URL.createObjectURL(b); bump(); res(); }).catch(() => { failed.push(src); bump(); res(); }); }
+  })));
+  if (failed.length) console.warn('Failed to load:', failed);
+  return failed;
+}
+
+function playAudio(src) {
+  return new Promise(res => {
+    const a = new Audio(audioCache[src] || src);
+    a.onended = () => res(true); a.onerror = () => res(false);
+    a.play().catch(() => res(false));
+  });
+}
+
+/* ---------- screens ---------- */
+async function welcome() {
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 800;
+  screen(`<h1>Sentence Norming Study</h1>
+    <p><b>Researcher:</b> Mert ÇETİNOK, PhD Student<br>Yıldız Technical University, Department of English Language Teaching</p>
+    <div class="box"><p>Thank you for your interest in this study. The session takes about <b>50–60 minutes</b>. You can take short breaks between the parts.</p>
+    <p>Please complete it in one sitting, <b>on a computer</b> (not a phone or tablet), in a quiet place, <b>using headphones</b>.</p></div>
+    ${mobile ? '<p class="err">It looks like you are using a phone, a tablet or a small window. Please open this link on a computer.</p>' : ''}
+    <div class="row"><button class="btn" id="go">Continue</button></div>`);
+  await waitClick('go');
+}
+
+async function consent() {
+  screen(`<h2>Bilgilendirilmiş Onam Formu</h2>
+    <div class="consent"><p><b>Araştırmanın adı:</b> İngilizce cümle materyallerinin değerlendirilmesi (norm çalışması)</p>
+<p><b>Araştırmacı:</b> Mert ÇETİNOK, Doktora Öğrencisi, Yıldız Teknik Üniversitesi, İngiliz Dili Eğitimi Anabilim Dalı (mertcetinokk@gmail.com)</p>
+<p><b>Araştırmanın amacı:</b> Bu çalışma, İngilizce öğrenenlerle yürütülecek bir deneyde kullanılacak cümlelerin ve resimlerin uygunluğunu belirlemek amacıyla yapılmaktadır. Bu aşamada İngilizce öğretmenlerinin değerlendirmelerine başvurulmaktadır.</p>
+<p><b>Ne yapacaksınız?</b> Önce kendinizle ilgili birkaç kısa soruyu yanıtlayacaksınız. Ardından yarım bırakılmış İngilizce cümleler dinleyip cümleyi tamamlayan ilk kelimeyi yazacak, aynı cümlelerin devamı olarak bazı resimlerin ne kadar uygun olduğunu puanlayacak, bazı resimlerin İngilizce adını yazacak ve kısa bir kelime bilgisi testini (LexTALE) tamamlayacaksınız. Çalışma yaklaşık 50–60 dakika sürmektedir ve bir bilgisayar ile kulaklık gerektirir.</p>
+<p><b>Gönüllülük:</b> Katılım tamamen gönüllüdür. Çalışmanın herhangi bir aşamasında, hiçbir gerekçe göstermeden tarayıcı penceresini kapatarak çalışmayı bırakabilirsiniz. Bu durumda size herhangi bir yaptırım uygulanmaz.</p>
+<p><b>Gizlilik:</b> Adınız, e-posta adresiniz ya da sizi tanımlayabilecek başka bir bilgi istenmemektedir. Yanıtlarınız size rastgele atanan bir katılımcı koduyla kaydedilir. Veriler araştırmacının Google Drive hesabında saklanır, yalnızca araştırmacı ve tez danışmanı tarafından erişilir ve yalnızca bilimsel amaçlarla kullanılır. Sonuçlar bilimsel yayınlarda ve sunumlarda yalnızca toplu olarak, kimliğinizi açığa çıkarmayacak biçimde raporlanır.</p>
+<p><b>Riskler ve yararlar:</b> Çalışmanın bilinen bir riski yoktur. Katılımınız karşılığında bir ücret ödenmemektedir; ancak değerlendirmeleriniz İngilizce öğrenimine yönelik bilimsel bir çalışmanın materyallerinin geliştirilmesine doğrudan katkı sağlayacaktır.</p>
+<p>Sorularınız için araştırmacıyla e-posta yoluyla iletişime geçebilirsiniz.</p>
+<p>Aşağıdaki düğmeye tıklayarak bu formu okuduğumu, 18 yaşından büyük olduğumu ve bu araştırmaya gönüllü olarak katılmayı kabul ettiğimi beyan ederim.</p></div>
+    <div class="row"><button class="btn" id="go">Okudum, katılmayı kabul ediyorum</button></div>
+    <p class="muted center">Katılmak istemiyorsanız bu pencereyi kapatabilirsiniz.</p>`);
+  await waitClick('go');
+  record({ task: 'consent', phase: 'consent', response: 'accepted' });
+}
+
+async function audioCheck() {
+  while (true) {
+    screen(`<h2>Audio check</h2><p>Please put on your headphones now. You will hear an English sentence. Please adjust the volume of your computer to a comfortable level.</p>
+      <p>If you could not hear the sentence clearly, click <b>Play again</b>. When the sound is clear and comfortable, click <b>Continue</b>.</p>
+      <div class="row"><button class="btn secondary" id="again" disabled>Play again</button><button class="btn" id="go" disabled>Continue</button></div>`);
+    await pause(400);
+    await playAudio('audio/sound_check.wav');
+    document.getElementById('again').disabled = false; document.getElementById('go').disabled = false;
+    const choice = await new Promise(res => { document.getElementById('again').onclick = () => res('again'); document.getElementById('go').onclick = () => res('go'); });
+    if (choice === 'go') return;
+  }
+}
+
+async function demographics() {
+  screen(`<h2>About you</h2><p class="muted">All questions are required. Your answers are anonymous.</p>
+  <div class="form" id="f">
+    <label>1. Age</label><input type="number" id="age" min="18" max="80">
+    <label>2. Gender</label><div class="opts">
+      <label><input type="radio" name="gender" value="female">Female</label><label><input type="radio" name="gender" value="male">Male</label>
+      <label><input type="radio" name="gender" value="prefer_not_to_say">Prefer not to say</label></div>
+    <label>3. How many years have you been teaching English?</label><input type="number" id="teaching_years" min="0" max="60">
+    <label>4. Highest completed degree</label><div class="opts">
+      <label><input type="radio" name="degree" value="BA">Bachelor's (BA)</label><label><input type="radio" name="degree" value="MA">Master's (MA)</label>
+      <label><input type="radio" name="degree" value="PhD">Doctorate (PhD)</label></div>
+    <label>5. At what level of institution do you currently teach?</label>
+    <select id="institution_level"><option value="">— Please select —</option><option value="primary">Primary school</option><option value="middle">Middle school</option>
+      <option value="high">High school</option><option value="university">University</option><option value="private_language_school">Private language school</option>
+      <option value="other">Other</option></select>
+    <label>6. Native language(s)</label><input type="text" id="native_language" placeholder="e.g., Turkish">
+    <label>7. Other languages you know, apart from English and your native language(s)</label><input type="text" id="other_languages" placeholder="e.g., German, French — write 'none' if none">
+    <label>8. In total, how many months have you spent in an English-speaking country?</label><input type="number" id="months_abroad" min="0" max="600" placeholder="Write 0 if none">
+  </div><div class="err" id="err"></div>
+  <div class="row"><button class="btn" id="go">Continue</button></div>`);
+  while (true) {
+    await waitClick('go');
+    const v = id => document.getElementById(id).value.trim();
+    const r = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || '';
+    const d = { age: v('age'), gender: r('gender'), teaching_years: v('teaching_years'), degree: r('degree'), institution_level: v('institution_level'),
+      native_language: v('native_language'), other_languages: v('other_languages'), months_abroad: v('months_abroad') };
+    const missing = Object.entries(d).filter(([k, x]) => x === '').map(([k]) => k);
+    const age = Number(d.age);
+    if (missing.length) { document.getElementById('err').textContent = 'Please answer all questions.'; continue; }
+    if (!(age >= 18 && age <= 80)) { document.getElementById('err').textContent = 'Please enter a valid age.'; continue; }
+    Object.assign(demo, d); record({ task: 'demographics', phase: 'demographics' }); return;
+  }
+}
+
+/* ---------- Part 1: sentence completion (cloze) ---------- */
+async function clozeTrial(it, phase, idx, total) {
+  screen(`${progress(idx, total)}<div class="fix">+</div>`); await pause(500);
+  screen(`${progress(idx, total)}<div class="tag">Part 1 · ${phase === 'practice' ? 'Practice' : 'Sentence ' + (idx + 1) + ' of ' + total}</div>
+    <div class="listen" id="ls">Listen to the sentence…</div>
+    <div class="center"><p>Type the <b>first word</b> that comes to mind to complete the sentence.</p>
+    <input type="text" id="ans" autocomplete="off" disabled style="max-width:360px;text-align:center"></div>
+    <div class="row"><button class="btn secondary" id="again" disabled>Listen again</button><button class="btn" id="go" disabled>Next</button></div>`);
+  const ans = document.getElementById('ans'), go = document.getElementById('go'), again = document.getElementById('again');
+  let replays = 0, t0;
+  const play = async () => { again.disabled = true; document.getElementById('ls').textContent = 'Listen to the sentence…'; await playAudio(it.audio);
+    document.getElementById('ls').textContent = ' '; again.disabled = false; ans.disabled = false; ans.focus(); if (t0 === undefined) t0 = nowMs(); };
+  again.onclick = () => { replays++; play(); };
+  ans.oninput = () => { go.disabled = ans.value.trim() === ''; };
+  ans.onkeydown = e => { if (e.key === 'Enter' && ans.value.trim() !== '') go.click(); };
+  await play();
+  await waitClick('go');
+  record({ task: 'cloze', phase, item: it.item, condition: it.condition, critical: it.critical, sentence: it.sentence, audio: it.audio,
+    response: ans.value.trim(), rt_ms: Math.round(nowMs() - t0), replays });
+}
+
+/* ---------- Part 2: plausibility rating ---------- */
+async function ratingTrial(it, phase, idx, total, attention) {
+  screen(`${progress(idx, total)}<div class="fix">+</div>`); await pause(500);
+  const pics = shuffle([['target', it.target], ['d1', it.d1], ['d2', it.d2], ['d3', it.d3]]);
+  const posNames = ['top_left', 'top_right', 'bottom_left', 'bottom_right'];
+  const head = attention ? `<p class="center"><b>Attention check:</b> ${attention.text}</p>`
+    : `<div class="listen" id="ls">Listen to the sentence…</div><p class="center">How plausible is each object as the <b>next word</b> of the sentence?</p>`;
+  screen(`${progress(idx, total)}<div class="tag">Part 2 · ${phase === 'practice' ? 'Practice' : 'Sentence ' + (idx + 1) + ' of ' + total}</div>${head}
+    <div class="grid">${pics.map((p, i) => `<div class="cell"><img src="${esc(p[1])}" alt="">
+      <div class="val" id="v${i}">–</div><input type="range" min="0" max="99" step="1" value="50" class="untouched" id="s${i}">
+      <div class="scale"><span>0 · implausible</span><span>99 · plausible</span></div></div>`).join('')}</div>
+    <div class="row">${attention ? '' : '<button class="btn secondary" id="again" disabled>Listen again</button>'}<button class="btn" id="go" disabled>Next</button></div>`);
+  const go = document.getElementById('go'), again = document.getElementById('again');
+  const touched = [false, false, false, false]; let heard = !!attention, replays = 0, t0 = nowMs();
+  const check = () => { go.disabled = !(heard && touched.every(Boolean)); };
+  pics.forEach((p, i) => { const s = document.getElementById('s' + i);
+    const mark = () => { touched[i] = true; s.classList.remove('untouched'); document.getElementById('v' + i).textContent = s.value; check(); };
+    s.addEventListener('input', mark); s.addEventListener('pointerdown', () => setTimeout(mark, 0)); });
+  if (!attention) {
+    const play = async () => { again.disabled = true; document.getElementById('ls').textContent = 'Listen to the sentence…'; await playAudio(it.audio);
+      document.getElementById('ls').textContent = ' '; again.disabled = false; heard = true; check(); };
+    again.onclick = () => { replays++; play(); };
+    await play();
+  }
+  await waitClick('go');
+  const rt = Math.round(nowMs() - t0);
+  pics.forEach((p, i) => {
+    const role = attention ? 'attention' : (p[0] === 'd1' && it.condition === 'FC' ? 'competitor' : p[0]);
+    record({ task: attention ? 'rating_attention' : 'rating', phase, item: attention ? attention.id : it.item, condition: attention ? 'ATTENTION' : it.condition,
+      critical: attention ? attention.expected : it.critical, sentence: attention ? '' : it.sentence, audio: attention ? '' : it.audio,
+      picture: base(p[1]), picture_role: role, position: posNames[i], response: document.getElementById('s' + i).value, correct: attention ? (document.getElementById('s' + i).value === attention.expected ? 1 : 0) : '', rt_ms: rt, replays });
+  });
+}
+
+/* ---------- Part 3: picture naming ---------- */
+async function namingTrial(pic, phase, idx, total, attention) {
+  screen(`${progress(idx, total)}<div class="tag">Part 3 · Picture ${idx + 1} of ${total}</div>
+    ${attention ? `<p class="center" style="padding:80px 0 20px"><b>Attention check:</b> ${attention.text}</p>` : `<img class="bigimg" src="${esc(pic.src)}" alt="">`}
+    <div class="center"><p>${attention ? '' : 'What is this called in English? Type <b>one word</b> (or a short name).'}</p>
+    <input type="text" id="ans" autocomplete="off" style="max-width:360px;text-align:center"></div>
+    <div class="row">${attention ? '' : '<button class="btn secondary" id="idk">I don\'t know</button>'}<button class="btn" id="go" disabled>Next</button></div>`);
+  const ans = document.getElementById('ans'), go = document.getElementById('go'); ans.focus();
+  const t0 = nowMs();
+  ans.oninput = () => { go.disabled = ans.value.trim() === ''; };
+  ans.onkeydown = e => { if (e.key === 'Enter' && ans.value.trim() !== '') go.click(); };
+  const resp = await new Promise(res => { go.onclick = () => res(ans.value.trim()); const k = document.getElementById('idk'); if (k) k.onclick = () => res('IDK'); });
+  record({ task: attention ? 'naming_attention' : 'naming', phase, item: attention ? attention.id : pic.item, condition: attention ? 'ATTENTION' : pic.condition,
+    critical: attention ? attention.expected : pic.critical, picture: attention ? '' : base(pic.src), picture_role: attention ? 'attention' : pic.role,
+    response: resp, correct: attention ? (resp.toLowerCase() === attention.expected ? 1 : 0) : '', rt_ms: Math.round(nowMs() - t0) });
+}
+
+/* ---------- Part 4: LexTALE ---------- */
+async function lexTrial(l, idx, total) {
+  screen(`${progress(idx, total)}<div class="tag">Part 4 · ${idx + 1} of ${total}</div><div class="lexword">${esc(l.item)}</div>
+    <div class="row"><button class="btn" id="yes" style="min-width:140px">YES</button><button class="btn" id="no" style="min-width:140px">NO</button></div>`);
+  const t0 = nowMs();
+  const resp = await new Promise(res => { document.getElementById('yes').onclick = () => res(1); document.getElementById('no').onclick = () => res(0); });
+  const corr = resp === l.is_word ? 1 : 0;
+  if (!l.dummy && corr) { if (l.is_word) lexWordCorr++; else lexNonwordCorr++; }
+  record({ task: 'lextale', phase: l.dummy ? 'dummy' : 'test', item: l.item, condition: l.is_word ? 'word' : 'nonword', response: resp, correct: corr, rt_ms: Math.round(nowMs() - t0) });
+}
+
+/* ---------- main flow ---------- */
+(async function run() {
+  await welcome();
+  const failed = await preload();
+  if (failed.length) {
+    screen(`<h2>Some materials could not be loaded</h2><p>Please check your internet connection and reload the page (F5).</p><p class="muted">${failed.slice(0, 5).map(esc).join(', ')}</p>`);
+    return;
+  }
+  await consent();
+  await audioCheck();
+  await demographics();
+
+  const cut = a => TEST ? a.slice(0, 3) : a;
+  const prac = STIM.practice;
+
+  // Part 1
+  await textScreen(`<h2>Part 1: Sentence completion</h2><div class="box">
+    <p>You will hear English sentences that stop before their last word, for example: <i>"She sliced the cheese with a sharp …"</i></p>
+    <p>Type the <b>first word that comes to mind</b> to complete each sentence. There are no right or wrong answers. Please do not think too long.</p>
+    <p>You can listen to a sentence again if you need to. You can press <b>Enter</b> instead of clicking Next.</p>
+    <p>You will first do 2 practice sentences. This part takes about 10 minutes.</p></div>`, 'Start the practice');
+  for (let i = 0; i < 2; i++) await clozeTrial(prac[i], 'practice', i, 2);
+  await textScreen(`<h2>The practice is over.</h2><p>Part 1 will now begin. There are 72 sentences.</p>`, 'Begin Part 1');
+  const clozeOrder = cut(constrainedShuffle(STIM.main));
+  for (let i = 0; i < clozeOrder.length; i++) await clozeTrial(clozeOrder[i], 'main', i, clozeOrder.length);
+  save('part1');
+
+  // Part 2
+  await textScreen(`<h2>Part 1 is complete. Thank you!</h2><p>You may take a short break now. Click the button when you are ready to continue.</p>`, 'Continue to Part 2');
+  await textScreen(`<h2>Part 2: How plausible is each object?</h2><div class="box">
+    <p>You will hear the same kind of sentences again. This time, you will also see four pictures.</p>
+    <p>For <b>each picture</b>, use the slider to rate how plausible it is as the <b>next word</b> of the sentence:
+    <b>0</b> = completely implausible, <b>99</b> = completely plausible.</p>
+    <p>For example, after <i>"She sliced the cheese with a sharp …"</i>, a knife is very plausible, and a kite is implausible.</p>
+    <p>You must move all four sliders before you can continue. You can listen to the sentence again if you need to.</p>
+    <p>You will first do 2 practice sentences. This is the longest part; it takes about 30 minutes.</p></div>`, 'Start the practice');
+  for (let i = 0; i < 2; i++) await ratingTrial(prac[2 + i], 'practice', i, 2);
+  await textScreen(`<h2>The practice is over.</h2><p>Part 2 will now begin. There are 72 sentences, and you can see your progress at the top of the screen.</p>`, 'Begin Part 2');
+  const ratingOrder = cut(constrainedShuffle(STIM.main));
+  const att = [{ id: 'ATT1', text: 'Please move <b>all four sliders to 0</b>.', expected: '0' }, { id: 'ATT2', text: 'Please move <b>all four sliders to 99</b>.', expected: '99' }];
+  const attAt = { [Math.floor(ratingOrder.length / 3)]: att[0], [Math.floor(2 * ratingOrder.length / 3)]: att[1] };
+  for (let i = 0; i < ratingOrder.length; i++) {
+    if (attAt[i]) await ratingTrial(prac[attAt[i].id === 'ATT1' ? 0 : 1], 'main', i, ratingOrder.length, attAt[i]);
+    await ratingTrial(ratingOrder[i], 'main', i, ratingOrder.length);
+  }
+  save('part2');
+
+  // Part 3
+  await textScreen(`<h2>Part 2 is complete. Thank you!</h2><p>You may take a short break now. Click the button when you are ready to continue.</p>`, 'Continue to Part 3');
+  await textScreen(`<h2>Part 3: Picture naming</h2><div class="box">
+    <p>You will see pictures one at a time. Type the <b>English name</b> of each picture (one word or a short name).</p>
+    <p>If you do not know the name, click <b>I don't know</b>. This part takes about 8 minutes.</p></div>`, 'Begin Part 3');
+  let pics = [];
+  for (const it of STIM.main) {
+    pics.push({ src: it.target, role: 'target', item: it.item, condition: it.condition, critical: it.critical });
+    if (it.condition === 'FC') pics.push({ src: it.competitor, role: 'competitor', item: it.item, condition: it.condition, critical: it.critical });
+  }
+  pics = cut(shuffle(pics));
+  const nAtt = Math.floor(pics.length / 2);
+  for (let i = 0; i < pics.length; i++) {
+    if (i === nAtt) await namingTrial(null, 'main', i, pics.length, { id: 'ATT3', text: 'Please type the word <b>blue</b> in the box below.', expected: 'blue' });
+    await namingTrial(pics[i], 'main', i, pics.length);
+  }
+
+  // Part 4
+  await textScreen(`<h2>Part 4: Vocabulary test</h2><div class="box">
+    <p>You will see a series of letter strings, one at a time. For each one, decide whether it is an existing English word or not.</p>
+    <p>Click <b>YES</b> if you think it is an existing English word. Click <b>NO</b> if you think it is not. If you are sure that the word exists, even if you do not know its exact meaning, you may click YES. If you are not sure whether it is a real word, click NO.</p>
+    <p>British English spelling is used (for example, <i>colour</i> instead of <i>color</i>). There is no time limit. This part takes about 5 minutes.</p></div>`, 'Begin Part 4');
+  const lex = TEST ? STIM.lextale.slice(0, 6) : STIM.lextale;
+  for (let i = 0; i < lex.length; i++) await lexTrial(lex[i], i, lex.length);
+  lextaleScore = ((lexWordCorr / 40 * 100 + lexNonwordCorr / 20 * 100) / 2).toFixed(2);
+
+  // Save and debrief
+  screen(`<h2>Saving your responses…</h2><p>Please do not close this window.</p>`);
+  const ok = await save('complete');
+  if (!ok) {
+    const url = URL.createObjectURL(new Blob([toCSV()], { type: 'text/csv' }));
+    screen(`<h2>Your responses could not be sent automatically.</h2>
+      <p>Please click the button below to download your responses and send the file to <b>mertcetinokk@gmail.com</b>. Thank you!</p>
+      <div class="row"><a class="btn" href="${url}" download="norming_${PID}.csv" style="text-decoration:none">Download my responses</a></div>`);
+    await pause(400);
+  }
+  const dl = ok ? '' : app.innerHTML;
+  screen(`${dl}<h2>Katılımınız için çok teşekkür ederiz!</h2>
+    <div class="box"><p>Bu çalışmada verdiğiniz yanıtlar, İngilizce öğrenenlerle yürütülecek bir deneyin materyallerini seçmek için kullanılacaktır.</p>
+<p>O deney, İngilizce cümleleri dinlerken Türkçe kelimelere ses bakımından benzeyen İngilizce kelimelerin, cümlenin devamını tahmin etmeyi nasıl etkilediğini incelemektedir. Kelimelerin bir kısmı Türkçe karşılığıyla hem sesçe hem anlamca benzerdir (örneğin <i>taxi – taksi</i>). Bir kısmı ise sesçe benzediği hâlde farklı bir anlama gelir (örneğin İngilizce <i>pasta</i> = makarna, Türkçe <i>pasta</i> = cake). Yanıtlarınızı etkilememesi için bu amacı çalışmanın başında ayrıntılı olarak açıklamadık.</p>
+<p>Ana deney henüz yürütülmediği için bu bilgiyi başka öğretmenlerle paylaşmamanızı rica ederiz.</p></div>
+    <p><b>Katılımcı kodunuz:</b> ${PID}</p><p>Sorularınız için: Mert ÇETİNOK – mertcetinokk@gmail.com</p>
+    <p class="muted">Artık bu pencereyi kapatabilirsiniz.</p>`);
+})();
+</script>
+</body>
+</html>
