@@ -53,7 +53,7 @@ const STIM = {"main": [{"item": "TC01", "condition": "TC", "critical": "Taxi", "
 /* ================================================= */
 
 const params = new URLSearchParams(location.search);
-const TEST = params.get('test') === '1';
+const TEST = false;   // short test mode removed: every link runs the full study
 const app = document.getElementById('app');
 const PID = String(Math.floor(100000 + Math.random() * 900000));
 const START = new Date();
@@ -132,7 +132,13 @@ async function preload() {
   const bump = () => { done++; const el = document.getElementById('lp'); if (el) el.style.width = Math.round(100 * done / all.length) + '%'; };
   await Promise.all(all.map(([t, src]) => new Promise(res => {
     if (t === 'img') { const im = new Image(); im.onload = () => { imgCache[src] = im; bump(); res(); }; im.onerror = () => { failed.push(src); bump(); res(); }; im.src = src; }
-    else { fetch(src).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { audioCache[src] = URL.createObjectURL(b); bump(); res(); }).catch(() => { failed.push(src); bump(); res(); }); }
+    else {
+      const a = new Audio(); let settled = false;
+      const ok = () => { if (settled) return; settled = true; audioCache[src] = src; bump(); res(); };
+      const bad = () => { if (settled) return; settled = true; failed.push(src); bump(); res(); };
+      a.preload = 'auto'; a.addEventListener('canplaythrough', ok, { once: true }); a.addEventListener('loadeddata', ok, { once: true });
+      a.addEventListener('error', bad, { once: true }); setTimeout(ok, 15000); a.src = src; a.load();
+    }
   })));
   if (failed.length) console.warn('Failed to load:', failed);
   return failed;
