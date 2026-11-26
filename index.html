@@ -83,7 +83,7 @@ function record(r) {
 }
 
 function toCSV() {
-  const demoKeys = ['age','gender','teaching_years','degree','institution_level','native_language','other_languages','months_abroad'];
+  const demoKeys = ['age','gender','teaching_years','english_start_age','degree','ba_field','institution_level','native_language','other_languages','months_abroad','hearing_problem','normal_vision'];
   const cols = ['participant','trial_no','task','phase','item','condition','critical','sentence','audio','picture','picture_role','position','response','moved','correct','rt_ms','replays','timestamp']
     .concat(demoKeys, ['lextale_score','session_start']);
   const q = v => { v = (v === undefined || v === null) ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -162,7 +162,7 @@ async function welcome() {
     <p>Bu çalışma, İngilizce öğrenenlerle yürütülecek bir dinleme deneyinde kullanılacak İngilizce cümlelerin ve resimlerin uygunluğunu belirlemek amacıyla yapılmaktadır. Bir İngilizce öğretmeni olarak sizin değerlendirmeleriniz, deneyde hangi cümle ve resimlerin kullanılacağına karar vermemizi sağlayacaktır.</p>
     <p><b>Neler yapacaksınız?</b></p>
     <p>Kendinizle ilgili birkaç kısa sorudan sonra dört bölüm tamamlayacaksınız: (1) yarım kalan İngilizce cümleleri dinleyip tamamlamak, (2) resimlerin bu cümlelerin devamı olarak ne kadar uygun olduğunu puanlamak, (3) resimlerin İngilizce adlarını yazmak ve (4) kısa bir kelime bilgisi testi. Her bölümden önce ne yapacağınız ayrıca açıklanacaktır.</p>
-    <p>Çalışma yaklaşık <b>50–60 dakika</b> sürmektedir. Bölümler arasında kısa molalar verebilirsiniz. Lütfen çalışmayı tek seferde, <b>bilgisayardan</b> (telefon ya da tablet değil), sessiz bir ortamda ve <b>kulaklıkla</b> tamamlayın.</p></div>
+    <p>Çalışma yaklaşık <b>30–35 dakika</b> sürmektedir. Bölümler arasında kısa molalar verebilirsiniz. Lütfen çalışmayı tek seferde, <b>bilgisayardan</b> (telefon ya da tablet değil), sessiz bir ortamda ve <b>kulaklıkla</b> tamamlayın.</p></div>
     ${mobile ? '<p class="err">Telefon, tablet ya da küçük bir pencere kullanıyor görünüyorsunuz. Lütfen bu bağlantıyı bir bilgisayardan açın.</p>' : ''}
     <div class="row"><button class="btn" id="go">Devam</button></div>`);
   await waitClick('go');
@@ -173,7 +173,7 @@ async function consent() {
     <div class="consent"><p><b>Araştırmanın adı:</b> İngilizce cümle materyallerinin değerlendirilmesi (norm çalışması)</p>
 <p><b>Araştırmacı:</b> Mert ÇETİNOK, Doktora Öğrencisi, Yıldız Teknik Üniversitesi, İngiliz Dili Eğitimi Anabilim Dalı (mertcetinokk@gmail.com)</p>
 <p><b>Araştırmanın amacı:</b> Bu çalışma, İngilizce öğrenenlerle yürütülecek bir deneyde kullanılacak cümlelerin ve resimlerin uygunluğunu belirlemek amacıyla yapılmaktadır. Bu aşamada İngilizce öğretmenlerinin değerlendirmelerine başvurulmaktadır.</p>
-<p><b>Ne yapacaksınız?</b> Önce kendinizle ilgili birkaç kısa soruyu yanıtlayacaksınız. Ardından yarım bırakılmış İngilizce cümleler dinleyip cümleyi tamamlayan ilk kelimeyi yazacak, aynı cümlelerin devamı olarak bazı resimlerin ne kadar uygun olduğunu puanlayacak, bazı resimlerin İngilizce adını yazacak ve kısa bir kelime bilgisi testini (LexTALE) tamamlayacaksınız. Çalışma yaklaşık 50–60 dakika sürmektedir ve bir bilgisayar ile kulaklık gerektirir.</p>
+<p><b>Ne yapacaksınız?</b> Önce kendinizle ilgili birkaç kısa soruyu yanıtlayacaksınız. Ardından yarım bırakılmış İngilizce cümleler dinleyip cümleyi tamamlayan ilk kelimeyi yazacak, aynı cümlelerin devamı olarak bazı resimlerin ne kadar uygun olduğunu puanlayacak, bazı resimlerin İngilizce adını yazacak ve kısa bir kelime bilgisi testini (LexTALE) tamamlayacaksınız. Çalışma yaklaşık 30–35 dakika sürmektedir ve bir bilgisayar ile kulaklık gerektirir.</p>
 <p><b>Gönüllülük:</b> Katılım tamamen gönüllüdür. Çalışmanın herhangi bir aşamasında, hiçbir gerekçe göstermeden tarayıcı penceresini kapatarak çalışmayı bırakabilirsiniz. Bu durumda size herhangi bir yaptırım uygulanmaz.</p>
 <p><b>Gizlilik:</b> Adınız, e-posta adresiniz ya da sizi tanımlayabilecek başka bir bilgi istenmemektedir. Yanıtlarınız size rastgele atanan bir katılımcı koduyla kaydedilir. Veriler araştırmacının Google Drive hesabında saklanır, yalnızca araştırmacı ve tez danışmanı tarafından erişilir ve yalnızca bilimsel amaçlarla kullanılır. Sonuçlar bilimsel yayınlarda ve sunumlarda yalnızca toplu olarak, kimliğinizi açığa çıkarmayacak biçimde raporlanır.</p>
 <p><b>Riskler ve yararlar:</b> Çalışmanın bilinen bir riski yoktur. Katılımınız karşılığında bir ücret ödenmemektedir; ancak değerlendirmeleriniz İngilizce öğrenimine yönelik bilimsel bir çalışmanın materyallerinin geliştirilmesine doğrudan katkı sağlayacaktır.</p>
@@ -206,28 +206,40 @@ async function demographics() {
       <label><input type="radio" name="gender" value="female">Kadın</label><label><input type="radio" name="gender" value="male">Erkek</label>
       <label><input type="radio" name="gender" value="prefer_not_to_say">Belirtmek istemiyorum</label></div>
     <label>3. Kaç yıldır İngilizce öğretmenliği yapıyorsunuz?</label><input type="number" id="teaching_years" min="0" max="60">
-    <label>4. En son tamamladığınız eğitim düzeyi</label><div class="opts">
+    <label>4. İngilizce öğrenmeye kaç yaşında başladınız?</label><input type="number" id="english_start_age" min="0" max="60">
+    <label>5. En son tamamladığınız eğitim düzeyi</label><div class="opts">
       <label><input type="radio" name="degree" value="BA">Lisans</label><label><input type="radio" name="degree" value="MA">Yüksek lisans</label>
       <label><input type="radio" name="degree" value="PhD">Doktora</label></div>
-    <label>5. Görev yaptığınız kurumun düzeyi</label>
+    <label>6. Lisans mezuniyet alanınız</label>
+    <select id="ba_field"><option value="">— Lütfen seçin —</option><option value="ELT">İngiliz Dili Eğitimi</option>
+      <option value="english_literature">İngiliz Dili ve Edebiyatı</option><option value="linguistics">Dilbilim</option>
+      <option value="translation">Mütercim-Tercümanlık</option><option value="other">Diğer</option></select>
+    <label>7. Görev yaptığınız kurumun düzeyi</label>
     <select id="institution_level"><option value="">— Lütfen seçin —</option><option value="primary">İlkokul</option><option value="middle">Ortaokul</option>
       <option value="high">Lise</option><option value="university">Üniversite</option><option value="private_language_school">Özel dil kursu</option>
       <option value="other">Diğer</option></select>
-    <label>6. Anadiliniz</label><input type="text" id="native_language" placeholder="örneğin Türkçe">
-    <label>7. İngilizce ve anadiliniz dışında bildiğiniz diller</label><input type="text" id="other_languages" placeholder="örneğin Almanca, Fransızca — yoksa 'yok' yazın">
-    <label>8. İngilizcenin konuşulduğu bir ülkede toplam kaç ay bulundunuz?</label><input type="number" id="months_abroad" min="0" max="600" placeholder="Bulunmadıysanız 0 yazın">
+    <label>8. Anadiliniz</label><input type="text" id="native_language" placeholder="örneğin Türkçe">
+    <label>9. İngilizce ve anadiliniz dışında bildiğiniz diller</label><input type="text" id="other_languages" placeholder="örneğin Almanca, Fransızca — yoksa 'yok' yazın">
+    <label>10. İngilizcenin konuşulduğu bir ülkede toplam kaç ay bulundunuz?</label><input type="number" id="months_abroad" min="0" max="600" placeholder="Bulunmadıysanız 0 yazın">
+    <label>11. Bilinen bir işitme sorununuz var mı?</label><div class="opts">
+      <label><input type="radio" name="hearing_problem" value="yes">Evet</label><label><input type="radio" name="hearing_problem" value="no">Hayır</label></div>
+    <label>12. Görmeniz normal ya da gözlük/lensle düzeltilmiş olarak normal mi?</label><div class="opts">
+      <label><input type="radio" name="normal_vision" value="yes">Evet</label><label><input type="radio" name="normal_vision" value="no">Hayır</label></div>
   </div><div class="err" id="err"></div>
   <div class="row"><button class="btn" id="go">Devam</button></div>`);
   while (true) {
     await waitClick('go');
     const v = id => document.getElementById(id).value.trim();
     const r = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || '';
-    const d = { age: v('age'), gender: r('gender'), teaching_years: v('teaching_years'), degree: r('degree'), institution_level: v('institution_level'),
-      native_language: v('native_language'), other_languages: v('other_languages'), months_abroad: v('months_abroad') };
+    const d = { age: v('age'), gender: r('gender'), teaching_years: v('teaching_years'), english_start_age: v('english_start_age'), degree: r('degree'),
+      ba_field: v('ba_field'), institution_level: v('institution_level'), native_language: v('native_language'), other_languages: v('other_languages'),
+      months_abroad: v('months_abroad'), hearing_problem: r('hearing_problem'), normal_vision: r('normal_vision') };
     const missing = Object.entries(d).filter(([k, x]) => x === '').map(([k]) => k);
     const age = Number(d.age);
     if (missing.length) { document.getElementById('err').textContent = 'Lütfen bütün soruları yanıtlayın.'; continue; }
     if (!(age >= 18 && age <= 80)) { document.getElementById('err').textContent = 'Lütfen geçerli bir yaş girin.'; continue; }
+    const sa = Number(d.english_start_age);
+    if (!(sa >= 0 && sa <= age)) { document.getElementById('err').textContent = 'Lütfen İngilizce öğrenmeye başladığınız yaşı kontrol edin.'; continue; }
     Object.assign(demo, d); record({ task: 'demographics', phase: 'demographics' }); return;
   }
 }
@@ -267,10 +279,10 @@ async function ratingTrial(it, phase, idx, total, attention) {
     <div class="row">${attention ? '' : '<button class="btn secondary" id="again" disabled>Tekrar dinle</button>'}<button class="btn" id="go" disabled>İleri</button></div>`);
   const go = document.getElementById('go'), again = document.getElementById('again');
   const touched = [false, false, false, false]; let heard = !!attention, replays = 0, t0 = nowMs();
-  const check = () => { go.disabled = !heard; };
+  const check = () => { go.disabled = !(heard && touched.some(Boolean)); };   // at least one slider must be moved
   check();
   pics.forEach((p, i) => { const s = document.getElementById('s' + i);
-    s.addEventListener('input', () => { touched[i] = true; document.getElementById('v' + i).textContent = s.value; }); });
+    s.addEventListener('input', () => { touched[i] = true; document.getElementById('v' + i).textContent = s.value; check(); }); });
   if (!attention) {
     const play = async () => { again.disabled = true; document.getElementById('ls').textContent = 'Cümleyi dinleyin…'; await playAudio(it.audio);
       document.getElementById('ls').textContent = ' '; again.disabled = false; heard = true; check(); };
@@ -335,7 +347,7 @@ async function lexTrial(l, idx, total) {
     <p>Bu bölümde, son kelimesinden önce yarıda kesilen İngilizce cümleler dinleyeceksiniz. Örneğin: <i>"She sliced the cheese with a sharp …"</i></p>
     <p>Her cümleyi dinledikten sonra, cümleyi tamamlamak için <b>aklınıza gelen ilk İngilizce kelimeyi</b> kutuya yazın. Doğru ya da yanlış cevap yoktur; lütfen çok uzun düşünmeyin.</p>
     <p>Gerekirse <b>Tekrar dinle</b> düğmesiyle cümleyi yeniden dinleyebilirsiniz. <b>İleri</b> düğmesi yerine <b>Enter</b> tuşuna da basabilirsiniz.</p>
-    <p>Önce 2 alıştırma cümlesi yapacaksınız. Bu bölüm yaklaşık 10 dakika sürer.</p></div>`, 'Alıştırmayı başlat');
+    <p>Önce 2 alıştırma cümlesi yapacaksınız. Bu bölüm yaklaşık 8 dakika sürer.</p></div>`, 'Alıştırmayı başlat');
   for (let i = 0; i < 2; i++) await clozeTrial(prac[i], 'practice', i, 2);
   await textScreen(`<h2>Alıştırma bitti.</h2><p>Şimdi Bölüm 1 başlıyor. Bu bölümde 72 cümle var; ilerlemenizi ekranın üstündeki çubuktan görebilirsiniz.</p>`, 'Bölüm 1\'i başlat');
   const clozeOrder = cut(constrainedShuffle(STIM.main));
@@ -349,8 +361,8 @@ async function lexTrial(l, idx, total) {
     <p><b>Her resim için</b>, altındaki kaydırıcıyı kullanarak o resmin cümlenin <b>bir sonraki kelimesi</b> olarak ne kadar uygun olduğunu puanlayın:
     <b>0</b> = hiç uygun değil, <b>99</b> = tamamen uygun.</p>
     <p>Örneğin <i>"She sliced the cheese with a sharp …"</i> cümlesinden sonra bıçak (<i>knife</i>) tamamen uygundur, uçurtma (<i>kite</i>) ise hiç uygun değildir.</p>
-    <p>Bütün kaydırıcılar <b>0</b>'dan başlar. Her resim için kaydırıcıyı uygun bulduğunuz kadar sağa ilerletin; hiç uygun bulmadığınız bir resmin kaydırıcısını 0'da bırakabilirsiniz. Gerekirse cümleyi tekrar dinleyebilirsiniz.</p>
-    <p>Önce 2 alıştırma cümlesi yapacaksınız. Bu, çalışmanın en uzun bölümüdür ve yaklaşık 30 dakika sürer.</p></div>`, 'Alıştırmayı başlat');
+    <p>Bütün kaydırıcılar <b>0</b>'dan başlar. Her resim için kaydırıcıyı uygun bulduğunuz kadar sağa ilerletin; hiç uygun bulmadığınız bir resmin kaydırıcısını 0'da bırakabilirsiniz. Devam edebilmek için her ekranda <b>en az bir</b> kaydırıcıyı hareket ettirmeniz gerekir. Gerekirse cümleyi tekrar dinleyebilirsiniz.</p>
+    <p>Önce 2 alıştırma cümlesi yapacaksınız. Bu, çalışmanın en uzun bölümüdür ve yaklaşık 12–15 dakika sürer.</p></div>`, 'Alıştırmayı başlat');
   for (let i = 0; i < 2; i++) await ratingTrial(prac[2 + i], 'practice', i, 2);
   await textScreen(`<h2>Alıştırma bitti.</h2><p>Şimdi Bölüm 2 başlıyor. Bu bölümde 72 cümle var; ilerlemenizi ekranın üstündeki çubuktan görebilirsiniz.</p>`, 'Bölüm 2\'yi başlat');
   const ratingOrder = cut(constrainedShuffle(STIM.main));
@@ -366,7 +378,7 @@ async function lexTrial(l, idx, total) {
   await textScreen(`<h2>Bölüm 2 tamamlandı. Teşekkürler!</h2><p>İsterseniz şimdi kısa bir mola verebilirsiniz. Hazır olduğunuzda düğmeye tıklayın.</p>`, 'Bölüm 3\'e geç');
   await textScreen(`<h2>Bölüm 3: Resim adlandırma</h2><div class="box">
     <p>Bu bölümde resimleri tek tek göreceksiniz. Her resmin <b>İngilizce adını</b> kutuya yazın (tek kelime ya da kısa bir ad).</p>
-    <p>Resmin İngilizce adını bilmiyorsanız <b>Bilmiyorum</b> düğmesine tıklayın. Bu bölüm yaklaşık 8 dakika sürer.</p></div>`, 'Bölüm 3\'ü başlat');
+    <p>Resmin İngilizce adını bilmiyorsanız <b>Bilmiyorum</b> düğmesine tıklayın. Bu bölüm yaklaşık 5 dakika sürer.</p></div>`, 'Bölüm 3\'ü başlat');
   let pics = [];
   for (const it of STIM.main) {
     pics.push({ src: it.target, role: 'target', item: it.item, condition: it.condition, critical: it.critical });
@@ -383,7 +395,7 @@ async function lexTrial(l, idx, total) {
   await textScreen(`<h2>Bölüm 4: Kelime bilgisi testi</h2><div class="box">
     <p>Bu son bölümde harf dizilerini tek tek göreceksiniz. Her biri için bunun var olan bir İngilizce kelime olup olmadığına karar verin.</p>
     <p>Var olan bir İngilizce kelime olduğunu düşünüyorsanız <b>EVET</b>, olmadığını düşünüyorsanız <b>HAYIR</b> düğmesine tıklayın. Kelimenin tam anlamını bilmeseniz bile var olduğundan eminseniz EVET'i seçebilirsiniz. Gerçek bir kelime olup olmadığından emin değilseniz HAYIR'ı seçin.</p>
-    <p>İngiliz İngilizcesi yazımı kullanılmıştır (örneğin <i>color</i> yerine <i>colour</i>). Süre sınırı yoktur. Bu bölüm yaklaşık 5 dakika sürer.</p></div>`, 'Bölüm 4\'ü başlat');
+    <p>İngiliz İngilizcesi yazımı kullanılmıştır (örneğin <i>color</i> yerine <i>colour</i>). Süre sınırı yoktur. Bu bölüm yaklaşık 4 dakika sürer.</p></div>`, 'Bölüm 4\'ü başlat');
   const lex = TEST ? STIM.lextale.slice(0, 6) : STIM.lextale;
   for (let i = 0; i < lex.length; i++) await lexTrial(lex[i], i, lex.length);
   lextaleScore = ((lexWordCorr / 40 * 100 + lexNonwordCorr / 20 * 100) / 2).toFixed(2);
