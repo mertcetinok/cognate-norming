@@ -79,12 +79,12 @@ function base(p) { return p.split('/').pop().replace('.png', ''); }
 
 function record(r) {
   rows.push(Object.assign({ participant: PID, trial_no: rows.length + 1, task: '', phase: '', item: '', condition: '', critical: '', sentence: '', audio: '',
-    picture: '', picture_role: '', position: '', response: '', correct: '', rt_ms: '', replays: '', timestamp: new Date().toISOString() }, r));
+    picture: '', picture_role: '', position: '', response: '', moved: '', correct: '', rt_ms: '', replays: '', timestamp: new Date().toISOString() }, r));
 }
 
 function toCSV() {
   const demoKeys = ['age','gender','teaching_years','degree','institution_level','native_language','other_languages','months_abroad'];
-  const cols = ['participant','trial_no','task','phase','item','condition','critical','sentence','audio','picture','picture_role','position','response','correct','rt_ms','replays','timestamp']
+  const cols = ['participant','trial_no','task','phase','item','condition','critical','sentence','audio','picture','picture_role','position','response','moved','correct','rt_ms','replays','timestamp']
     .concat(demoKeys, ['lextale_score','session_start']);
   const q = v => { v = (v === undefined || v === null) ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const lines = [cols.join(',')];
@@ -256,15 +256,15 @@ async function ratingTrial(it, phase, idx, total, attention) {
     : `<div class="listen" id="ls">Cümleyi dinleyin…</div><p class="center">Her resim, cümlenin <b>bir sonraki kelimesi</b> olarak ne kadar uygun?</p>`;
   screen(`${progress(idx, total)}<div class="tag">Bölüm 2 · ${phase === 'practice' ? 'Alıştırma' : 'Cümle ' + (idx + 1) + ' / ' + total}</div>${head}
     <div class="grid">${pics.map((p, i) => `<div class="cell"><img src="${esc(p[1])}" alt="">
-      <div class="val" id="v${i}">–</div><input type="range" min="0" max="99" step="1" value="50" class="untouched" id="s${i}">
+      <div class="val" id="v${i}">0</div><input type="range" min="0" max="99" step="1" value="0" id="s${i}">
       <div class="scale"><span>0 · hiç uygun değil</span><span>99 · tamamen uygun</span></div></div>`).join('')}</div>
     <div class="row">${attention ? '' : '<button class="btn secondary" id="again" disabled>Tekrar dinle</button>'}<button class="btn" id="go" disabled>İleri</button></div>`);
   const go = document.getElementById('go'), again = document.getElementById('again');
   const touched = [false, false, false, false]; let heard = !!attention, replays = 0, t0 = nowMs();
-  const check = () => { go.disabled = !(heard && touched.every(Boolean)); };
+  const check = () => { go.disabled = !heard; };
+  check();
   pics.forEach((p, i) => { const s = document.getElementById('s' + i);
-    const mark = () => { touched[i] = true; s.classList.remove('untouched'); document.getElementById('v' + i).textContent = s.value; check(); };
-    s.addEventListener('input', mark); s.addEventListener('pointerdown', () => setTimeout(mark, 0)); });
+    s.addEventListener('input', () => { touched[i] = true; document.getElementById('v' + i).textContent = s.value; }); });
   if (!attention) {
     const play = async () => { again.disabled = true; document.getElementById('ls').textContent = 'Cümleyi dinleyin…'; await playAudio(it.audio);
       document.getElementById('ls').textContent = ' '; again.disabled = false; heard = true; check(); };
@@ -277,7 +277,7 @@ async function ratingTrial(it, phase, idx, total, attention) {
     const role = attention ? 'attention' : (p[0] === 'd1' && it.condition === 'FC' ? 'competitor' : p[0]);
     record({ task: attention ? 'rating_attention' : 'rating', phase, item: attention ? attention.id : it.item, condition: attention ? 'ATTENTION' : it.condition,
       critical: attention ? attention.expected : it.critical, sentence: attention ? '' : it.sentence, audio: attention ? '' : it.audio,
-      picture: base(p[1]), picture_role: role, position: posNames[i], response: document.getElementById('s' + i).value, correct: attention ? (document.getElementById('s' + i).value === attention.expected ? 1 : 0) : '', rt_ms: rt, replays });
+      picture: base(p[1]), picture_role: role, position: posNames[i], response: document.getElementById('s' + i).value, moved: touched[i] ? 1 : 0, correct: attention ? (document.getElementById('s' + i).value === attention.expected ? 1 : 0) : '', rt_ms: rt, replays });
   });
 }
 
@@ -343,12 +343,12 @@ async function lexTrial(l, idx, total) {
     <p><b>Her resim için</b>, altındaki kaydırıcıyı kullanarak o resmin cümlenin <b>bir sonraki kelimesi</b> olarak ne kadar uygun olduğunu puanlayın:
     <b>0</b> = hiç uygun değil, <b>99</b> = tamamen uygun.</p>
     <p>Örneğin <i>"She sliced the cheese with a sharp …"</i> cümlesinden sonra bıçak (<i>knife</i>) tamamen uygundur, uçurtma (<i>kite</i>) ise hiç uygun değildir.</p>
-    <p>Devam edebilmek için dört kaydırıcının hepsini hareket ettirmeniz gerekir. Gerekirse cümleyi tekrar dinleyebilirsiniz.</p>
+    <p>Bütün kaydırıcılar <b>0</b>'dan başlar. Her resim için kaydırıcıyı uygun bulduğunuz kadar sağa ilerletin; hiç uygun bulmadığınız bir resmin kaydırıcısını 0'da bırakabilirsiniz. Gerekirse cümleyi tekrar dinleyebilirsiniz.</p>
     <p>Önce 2 alıştırma cümlesi yapacaksınız. Bu, çalışmanın en uzun bölümüdür ve yaklaşık 30 dakika sürer.</p></div>`, 'Alıştırmayı başlat');
   for (let i = 0; i < 2; i++) await ratingTrial(prac[2 + i], 'practice', i, 2);
   await textScreen(`<h2>Alıştırma bitti.</h2><p>Şimdi Bölüm 2 başlıyor. Bu bölümde 72 cümle var; ilerlemenizi ekranın üstündeki çubuktan görebilirsiniz.</p>`, 'Bölüm 2\'yi başlat');
   const ratingOrder = cut(constrainedShuffle(STIM.main));
-  const att = [{ id: 'ATT1', text: 'Lütfen <b>dört kaydırıcının hepsini 0\'a</b> getirin.', expected: '0' }, { id: 'ATT2', text: 'Lütfen <b>dört kaydırıcının hepsini 99\'a</b> getirin.', expected: '99' }];
+  const att = [{ id: 'ATT1', text: 'Lütfen <b>dört kaydırıcının hepsini 99\'a</b> (en sağa) getirin.', expected: '99' }, { id: 'ATT2', text: 'Lütfen <b>dört kaydırıcının hepsini 99\'a</b> (en sağa) getirin.', expected: '99' }];
   const attAt = { [Math.floor(ratingOrder.length / 3)]: att[0], [Math.floor(2 * ratingOrder.length / 3)]: att[1] };
   for (let i = 0; i < ratingOrder.length; i++) {
     if (attAt[i]) await ratingTrial(prac[attAt[i].id === 'ATT1' ? 0 : 1], 'main', i, ratingOrder.length, attAt[i]);
